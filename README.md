@@ -49,24 +49,44 @@ The system part names functions of the core network and the radio access network
 | gNB | srsRAN_Project_mbs (private) | C++, CMake | none (private) |
 | UE | srsRAN_4G_mbs (private) | C++, CMake, CTest | none (private) |
 
-### 5G Broadcast (LTE-based, TV and radio services and Emergency Alerts)
+### 5G Broadcast (LTE-based TV and radio services)
 
 Read from the Website's pages for these tools; the repositories have no recipe yet because they were not read for this board. The audit and the first pull request add the build and test facts.
 
 | Function | What it is | Repository |
 | --- | --- | --- |
-| E-UTRAN (eNB) | Transmitter: an srsRAN-based eNodeB with FeMBMS; no M2 interface and no MCE | [rt-mbms-tx](https://github.com/5G-MAG/rt-mbms-tx), [rt-mbms-tx-for-qrd-and-crd](https://github.com/5G-MAG/rt-mbms-tx-for-qrd-and-crd) (also the eNodeB of Emergency Alerts) |
+| E-UTRAN (eNB) | Transmitter: an srsRAN-based eNodeB with FeMBMS; no M2 interface and no MCE | [rt-mbms-tx](https://github.com/5G-MAG/rt-mbms-tx), [rt-mbms-tx-for-qrd-and-crd](https://github.com/5G-MAG/rt-mbms-tx-for-qrd-and-crd) |
 | MBMS-GW | MBMS gateway | [rt-mbms-gw](https://github.com/5G-MAG/rt-mbms-gw) |
 | BM-SC | Broadcast Multicast Service Centre | [rt-mbms-bmsc](https://github.com/5G-MAG/rt-mbms-bmsc) |
 | UE | Receiver modem | [rt-mbms-modem](https://github.com/5G-MAG/rt-mbms-modem) |
 | MBMS Client | FLUTE reassembly, service announcement, HTTP | [rt-mbms-client](https://github.com/5G-MAG/rt-mbms-client) |
-| MBMS Application | Monitoring application, and the PWS client of Emergency Alerts | [rt-mbms-application](https://github.com/5G-MAG/rt-mbms-application) |
-| Content Provider | xMB-C client and SBc-AP origination | [rt-mbms-application-provider](https://github.com/5G-MAG/rt-mbms-application-provider) |
+| MBMS Application | Monitoring application | [rt-mbms-application](https://github.com/5G-MAG/rt-mbms-application) |
+| Content Provider | xMB-C client | [rt-mbms-application-provider](https://github.com/5G-MAG/rt-mbms-application-provider) |
 | FLUTE | FLUTE library | [rt-libflute](https://github.com/5G-MAG/rt-libflute) ([recipe](recipes/rt-libflute.md)) |
-| CBC, PWS | Cell Broadcast Centre (Emergency Alerts) | [rt-pws-cbc](https://github.com/5G-MAG/rt-pws-cbc) |
 | Examples | Examples for 5G Broadcast | [rt-mbms-examples](https://github.com/5G-MAG/rt-mbms-examples) |
 
-The MME and the MCE have no repository.
+The MCE has no repository.
+
+### Emergency Alerts (public warning over 5G Broadcast, the cell broadcast service)
+
+Emergency Alerts is its own project in the Website's taxonomy, with its own board. Read from the Website's pages for these tools; the repositories have no recipe yet.
+
+| Function | What it is | Repository |
+| --- | --- | --- |
+| E-UTRAN (eNB) | Transmitter: an srsRAN-based eNodeB; the warning (SBc-AP) handling and SIB10 to SIB12 are on a feature branch | [rt-mbms-tx](https://github.com/5G-MAG/rt-mbms-tx), [rt-mbms-tx-for-qrd-and-crd](https://github.com/5G-MAG/rt-mbms-tx-for-qrd-and-crd) |
+| UE | Receiver modem: decodes the warning SIBs | [rt-mbms-modem](https://github.com/5G-MAG/rt-mbms-modem) |
+| CBC | Cell Broadcast Centre | [rt-pws-cbc](https://github.com/5G-MAG/rt-pws-cbc) |
+| MBMS Application | The PWS client | [rt-mbms-application](https://github.com/5G-MAG/rt-mbms-application) |
+
+The MME has no repository: mock it.
+
+### FLUTE (Content Delivery Protocols and Tools)
+
+The FLUTE board has three parts: **Unprofiled FLUTE** (the IETF documents RFC 3926, 6726 and the ALC, LCT, FEC and WEBRC documents they build on), **MBMS download** (the MBMS Download Profile of TS 26.346 clause 7.2 and annex L.4) and **MBS Object Distribution** (TS 26.517 clause 6.2 and the profiled FDT schema of TS 26.346 annex L.6). Take the profile that your implementation claims; a duty that holds for FLUTE in general is in the first part.
+
+| Function | What it is | Repository |
+| --- | --- | --- |
+| FLUTE sender, FLUTE receiver | The FLUTE library with a transmitter and a receiver example | [rt-libflute](https://github.com/5G-MAG/rt-libflute) ([recipe](recipes/rt-libflute.md)) |
 
 ### RTC (5G-RTC and SWAP)
 
