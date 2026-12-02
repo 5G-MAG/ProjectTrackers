@@ -15,16 +15,16 @@ The board views: Kanban (by Status), Ready to pick (Backlog or Bugs, no assignee
 
 ## The boards and the projects they belong to
 
-One board per project of the 5G-MAG Website's taxonomy. Every card names its project in its Summary and carries the label `project:<name>`.
+One board per project of the 5G-MAG Website's taxonomy; the names, pages and labels below are generated from the taxonomy (`taxonomy_projects.py`). Every card names its project in its Summary and carries the label `project:<name>` and the `Topic:` label of its project.
 
-| Board | Project (Website page) | Label |
+| Board (the project's name) | Project page on the Website | Labels |
 | --- | --- | --- |
-| [5GMS](https://github.com/orgs/5G-MAG/projects/83) | [5G Media Streaming (5GMS)](https://www.5g-mag.com/reference-tools/5gms/) | `project:5gms` |
-| [MBS](https://github.com/orgs/5G-MAG/projects/84) | [5G Multicast Broadcast Services (MBS)](https://www.5g-mag.com/reference-tools/5g-mbs/) | `project:5g-mbs` |
-| [5G Broadcast](https://github.com/orgs/5G-MAG/projects/85) | [5G Broadcast - TV and Radio Services](https://www.5g-mag.com/reference-tools/5g-broadcast/) | `project:5g-broadcast` |
-| [RTC](https://github.com/orgs/5G-MAG/projects/86) | [Real-time Media Communication (RTC) Architecture](https://www.5g-mag.com/reference-tools/rtc/) | `project:rtc` |
-| [Emergency Alerts](https://github.com/orgs/5G-MAG/projects/87) | [5G Broadcast - Emergency Alerts](https://www.5g-mag.com/reference-tools/emergency-alerts/) | `project:emergency-alerts` |
-| [FLUTE](https://github.com/orgs/5G-MAG/projects/88) | [Content Delivery Protocols and Tools](https://www.5g-mag.com/reference-tools/content-delivery/) (the FLUTE part) | `project:flute` |
+| [5G Media Streaming (5GMS)](https://github.com/orgs/5G-MAG/projects/83) | [5gms](https://www.5g-mag.com/reference-tools/5gms/) | `project:5gms`, `Topic: Streaming & Media Delivery` |
+| [5G Multicast Broadcast Services (MBS)](https://github.com/orgs/5G-MAG/projects/84) | [5g-mbs](https://www.5g-mag.com/reference-tools/5g-mbs/) | `project:5g-mbs`, `Topic: Broadcast and Multicast` |
+| [5G Broadcast - TV and Radio Services](https://github.com/orgs/5G-MAG/projects/85) | [5g-broadcast](https://www.5g-mag.com/reference-tools/5g-broadcast/) | `project:5g-broadcast`, `Topic: Broadcast and Multicast` |
+| [Real-time Media Communication (RTC) Architecture](https://github.com/orgs/5G-MAG/projects/86) | [rtc](https://www.5g-mag.com/reference-tools/rtc/) | `project:rtc`, `Topic: Real-Time Communications (RTC)` |
+| [5G Broadcast - Emergency Alerts](https://github.com/orgs/5G-MAG/projects/87) | [emergency-alerts](https://www.5g-mag.com/reference-tools/emergency-alerts/) | `project:emergency-alerts`, `Topic: Broadcast and Multicast` |
+| [Content Delivery Protocols and Tools](https://github.com/orgs/5G-MAG/projects/88) (the FLUTE part) | [content-delivery](https://www.5g-mag.com/reference-tools/content-delivery/) | `project:content-delivery`, `Topic: Content Delivery and Streaming` |
 
 ## Where the code is and how to build and test it
 
