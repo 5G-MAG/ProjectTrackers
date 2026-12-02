@@ -19,11 +19,12 @@ Everything is drawn from the specifications alone and starts as Not audited. A s
 
 | Status | Meaning | Set by | Next |
 | --- | --- | --- | --- |
-| Not audited | Filed from the specification. Nothing is known yet about the code | the filing tool | the audit moves it to Backlog, Verifying or Needs review |
-| Backlog | The audit found a gap: a case is Absent, Differs from the specification, or the specification is inconsistent | the audit | In progress |
+| Not audited | Filed from the specification. Nothing is known yet about the code | the filing tool | the audit moves it to Bugs, Backlog, Verifying or Needs review |
+| Backlog | The audit found a gap: a case is Absent, or the specification is inconsistent | the audit | In progress |
+| Bugs | The audit found code that does something other than the specification says: a case Differs from the specification (wrongly implemented). It wins over Backlog: a card with a wrong implementation and missing cases is a Bug card, and its report lists both | the audit | In progress |
 | In progress | Someone is building it | whoever claimed it | In review, or back to Backlog when the claim is released |
 | In review | A pull request is open | the author, when opening it | Verifying, or back to In progress |
-| Verifying | Every case reads as Implemented (by the audit, or after a merge). Waiting for the cross-check | the auditor or the author | Supported, or back to In progress or Backlog |
+| Verifying | Every case reads as Implemented (by the audit, or after a merge). Waiting for the cross-check | the auditor or the author | Supported, or back to In progress, Bugs or Backlog |
 | Supported | Cross-checked by someone other than the author, and read as implemented on `main`. The issue is closed | the verifier | none |
 | Needs review | The readers could not settle it. A person decides | the audit | a person only |
 | On hold | Parked | a person | a person only |
@@ -38,7 +39,7 @@ Everything is drawn from the specifications alone and starts as Not audited. A s
    - **Absent**: nothing in the code does it.
    - **Specification inconsistent**: the case cannot be built as written (it contradicts another clause or itself). Say which clause.
    - **Not applicable**: the case does not fall on this function (the statement was placed here by the reading rules by mistake), or it is a `may` case that the feature does not need and nobody implements (say Not applicable (optional)). Say why. A person checks the first kind; neither counts as a gap.
-4. Post the audit report (below). Then set the Status: any Absent, Differs or Inconsistent case, Backlog; every case Implemented (or Not applicable), Verifying; a case you cannot settle, Needs review.
+4. Post the audit report (below). Then set the Status: any Differs case, Bugs; else any Absent or Inconsistent case, Backlog; every case Implemented (or Not applicable), Verifying; a case you cannot settle, Needs review.
 
 A code reading is not a run. Say in the report which cases you also ran, and which you only read.
 
@@ -56,7 +57,7 @@ Code: <repository>@<commit> (main), read on <date>. Run or read only: <which>.
 | --- | --- | --- | --- |
 | <id> | Implemented / Differs from the specification / Absent / Specification inconsistent / Not applicable | <one sentence, in plain words> | <path:line in a public repository, or the test name> |
 
-Decision: <Backlog | Verifying | Needs review>. Why: <one line>.
+Decision: <Bugs | Backlog | Verifying | Needs review>. Why: <one line>.
 ````
 
 Evidence is the file and line (or the test) in a public 5G-MAG repository. For a private repository give the test name only. Everything on this board is public.
@@ -90,7 +91,7 @@ Every case that asks for behaviour (`shall`, `should`, a `may` you implement, an
 
 ## Build (Backlog)
 
-1. Pick a task with the Status Backlog, no assignee, and not On hold. Claim it (see Claims below), set the Status to In progress. If someone else is already assigned, pick another task. The first assignee keeps it.
+1. Pick a task with the Status Backlog or Bugs (fix the Bugs first), no assignee, and not On hold. Claim it (see Claims below), set the Status to In progress. If someone else is already assigned, pick another task. The first assignee keeps it.
 2. Read the whole issue and the audit report. Implement each case that is Absent or Differs, in the repository named in the audit report, with one test per case (see Tests are required above; where the repository has no test framework, adding one is part of this card).
 3. Exercise the feature as the issue says (the flow of the clause, between the function and its peers, against the reference implementations or mocks) and attach the log and the messages exchanged to the pull request.
 4. Open the pull request (one in each repository when the cases fall in several; each links the issue), quote each clause as `Basis: <specification> <version> clause <x.y.z>: "<sentence>"`, name the test that covers each case, run `3gpp-verify --commits <base>..HEAD --strict`, and set the Status to In review.
