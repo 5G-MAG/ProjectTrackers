@@ -62,7 +62,7 @@ boards:
     features:
       - {match: FLUTE, repos: [rt-libflute]}
   5g-broadcast:
-    exercise: 'rt-mbms-examples for TV and radio services; for Emergency Alerts, rt-pws-cbc towards a transmitter (the MME has no repository: mock it). A peer without a repository is a mock that you write; say in the pull request what each mock stands for.'
+    exercise: 'rt-mbms-examples for TV and radio services. A peer without a repository is a mock that you write; say in the pull request what each mock stands for.'
     functions:
       - {function: E-UTRAN (eNodeB), names: [E-UTRAN, Evolved Universal Terrestrial Radio Access Network, eNB], repos: [rt-mbms-tx, rt-mbms-tx-for-qrd-and-crd]}
       - {function: BM-SC, names: [BM-SC, BMSC], repos: [rt-mbms-bmsc]}
@@ -71,9 +71,15 @@ boards:
       - {function: MBMS Client, names: [MBMS Client, MBMS URL Handler, MBMS-URL Handler, MBMS Session Handling Function], repos: [rt-mbms-client]}
       - {function: MBMS-Aware Application, names: [MBMS Application, MBMS-Aware Application, MBMS Aware Application], repos: [rt-mbms-application]}
       - {names: [Content Provider], repos: [rt-mbms-application-provider]}
-      - {function: Cell Broadcast Centre (CBC), names: [CBC, PWS, Warning Notification Provider], repos: [rt-pws-cbc]}
     features:
       - {match: FLUTE, repos: [rt-libflute]}
+  emergency-alerts:
+    exercise: 'rt-pws-cbc towards a transmitter (rt-mbms-tx on a feature branch holds the S1AP Write-Replace Warning handling). The MME has no repository: mock it. A peer without a repository is a mock that you write; say in the pull request what each mock stands for.'
+    functions:
+      - {function: E-UTRAN (eNodeB), names: [E-UTRAN, Evolved Universal Terrestrial Radio Access Network, eNB], repos: [rt-mbms-tx, rt-mbms-tx-for-qrd-and-crd]}
+      - {function: UE (MBMS receiver), names: [UE, MBMS Receiver], repos: [rt-mbms-modem]}
+      - {function: Cell Broadcast Centre (CBC), names: [CBC, PWS, Warning Notification Provider], repos: [rt-pws-cbc]}
+      - {function: MBMS-Aware Application, names: [MBMS Application, MBMS-Aware Application, MBMS Aware Application], repos: [rt-mbms-application]}
   rtc:
     exercise: 'No reference peer exists yet for RTC: the only repository is rt-3gpp-swap (the SWAP signalling server and client library). Exercise a flow against mocks that you write and say in the pull request what each mock stands for.'
     functions:
