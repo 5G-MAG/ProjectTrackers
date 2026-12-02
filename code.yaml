@@ -87,7 +87,9 @@ boards:
       - {function: RTC Media Session Handler, names: [RTC Media Session Handler, RTC MSH, Media Session Handler, Media Session Handler (MSH), MSH], repos: []}
       - {function: RTC Application Provider, names: [RTC Application Provider, Media Application Provider, Application Provider, RTC application provider], repos: []}
   flute:
-    exercise: 'rt-libflute has a transmitter and a receiver under build/examples and an end-to-end test (see its recipe). flute-conformance-validator (private) tests a FLUTE implementation against RFC 3926, 3GPP TS 26.346 and TS 26.517. Exercise a sender against the receiver of rt-libflute and the other way round; say in the pull request which profile you exercised.'
+    exercise: 'rt-cmmf-encoder: `go test ./...` on its development branch (a Go encoder with tests; the decoder repository is empty). rt-libflute has a transmitter and a receiver under build/examples and an end-to-end test (see its recipe). flute-conformance-validator (private) tests a FLUTE implementation against RFC 3926, 3GPP TS 26.346 and TS 26.517. Exercise a sender against the receiver of rt-libflute and the other way round; say in the pull request which profile you exercised.'
     functions:
       - {function: FLUTE sender, names: [FLUTE sender, FLUTE server], repos: [rt-libflute]}
       - {function: FLUTE receiver, names: [FLUTE receiver, FLUTE client], repos: [rt-libflute]}
+      - {function: CMMF Encoder, names: [CMMF Encoder, CMMF encoder, encoder, CMMF Bitstream Generator/Source, CMMF Bitstream Generator, CMMF Source], repos: [rt-cmmf-encoder]}
+      - {function: CMMF Decoder, names: [CMMF Decoder, CMMF decoder, decoder, bitstream parser, parser, CMMF Receiver, CMMF receiver], repos: [rt-cmmf-decoder]}
