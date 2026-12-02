@@ -13,6 +13,19 @@ Implementation boards of the 5G-MAG projects. The high-level roadmaps stay in [5
 
 The board views: Kanban (by Status), Ready to pick (Backlog or Bugs, no assignee), Features and Tasks (tables: group them by Introduced in, to see what came with Rel-17, Rel-18, Rel-19 or Rel-20, or by Parent issue, to see the tasks under their feature, with the view menu). The fields: Status, Kind (Feature or Task), Part, Introduced in, Feature, Component (the function named by the specification), Document, Clause, Claimed by, Code repository (set by the audit) and Cases.
 
+## The boards and the projects they belong to
+
+One board per project of the 5G-MAG Website's taxonomy. Every card names its project in its Summary and carries the label `project:<name>`.
+
+| Board | Project (Website page) | Label |
+| --- | --- | --- |
+| [5GMS](https://github.com/orgs/5G-MAG/projects/83) | [5G Media Streaming (5GMS)](https://www.5g-mag.com/reference-tools/5gms/) | `project:5gms` |
+| [MBS](https://github.com/orgs/5G-MAG/projects/84) | [5G Multicast Broadcast Services (MBS)](https://www.5g-mag.com/reference-tools/5g-mbs/) | `project:5g-mbs` |
+| [5G Broadcast](https://github.com/orgs/5G-MAG/projects/85) | [5G Broadcast - TV and Radio Services](https://www.5g-mag.com/reference-tools/5g-broadcast/) | `project:5g-broadcast` |
+| [RTC](https://github.com/orgs/5G-MAG/projects/86) | [Real-time Media Communication (RTC) Architecture](https://www.5g-mag.com/reference-tools/rtc/) | `project:rtc` |
+| [Emergency Alerts](https://github.com/orgs/5G-MAG/projects/87) | [5G Broadcast - Emergency Alerts](https://www.5g-mag.com/reference-tools/emergency-alerts/) | `project:emergency-alerts` |
+| [FLUTE](https://github.com/orgs/5G-MAG/projects/88) | [Content Delivery Protocols and Tools](https://www.5g-mag.com/reference-tools/content-delivery/) (the FLUTE part) | `project:flute` |
+
 ## Where the code is and how to build and test it
 
 The audit looks for the code of a function here, and a task is built here. Each public repository has a **recipe** in [`recipes/`](recipes/): how to build it, run its tests, run it, exercise a feature, and what the repository does not say (read from the repository's own files, every fact cites its file). Read the recipe first, then the repository's own README (and `AGENTS.md` or `CLAUDE.md` where present); the toolkit skill `3gpp-implement` does the same. The audit report names the repository it read. For a private repository, an audit report gives the test name as evidence, not a file and line.
