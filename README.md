@@ -93,13 +93,15 @@ Emergency Alerts is its own project in the Website's taxonomy, with its own boar
 
 The MME has no repository: mock it.
 
-### FLUTE (Content Delivery Protocols and Tools)
+### Content Delivery Protocols and Tools (FLUTE and CMMF)
 
-The FLUTE board has three parts: **Unprofiled FLUTE** (the IETF documents RFC 3926, 6726 and the ALC, LCT, FEC and WEBRC documents they build on), **MBMS download** (the MBMS Download Profile of TS 26.346 clause 7.2 and annex L.4) and **MBS Object Distribution** (TS 26.517 clause 6.2 and the profiled FDT schema of TS 26.346 annex L.6). Take the profile that your implementation claims; a duty that holds for FLUTE in general is in the first part.
+The board has four parts. **Unprofiled FLUTE** (the IETF documents RFC 3926, 6726 and the ALC, LCT, FEC and WEBRC documents they build on), **MBMS download** (the MBMS Download Profile of TS 26.346 clause 7.2 and annex L.4) and **MBS Object Distribution** (TS 26.517 clause 6.2 and the profiled FDT schema of TS 26.346 annex L.6) are all met by the FLUTE library; take the profile that your implementation claims, and a duty that holds for FLUTE in general is in the first part. **CMMF** is the Coded Multisource Media Format of ETSI TS 103 973 V1.2.2 (the normative clauses 5, 6 and 7 and annexes A, D, E and F): the bitstream rules bind the encoder, the parsing rules bind the decoder.
 
 | Function | What it is | Repository |
 | --- | --- | --- |
 | FLUTE sender, FLUTE receiver | The FLUTE library with a transmitter and a receiver example | [rt-libflute](https://github.com/5G-MAG/rt-libflute) ([recipe](recipes/rt-libflute.md)) |
+| CMMF Encoder | Go implementation of the xCD-1 code type with tests (`go test ./...`); the code is on the `development` branch | [rt-cmmf-encoder](https://github.com/5G-MAG/rt-cmmf-encoder) |
+| CMMF Decoder | The decoder side; the repository is still empty | rt-cmmf-decoder (private) |
 
 ### RTC (5G-RTC and SWAP)
 
