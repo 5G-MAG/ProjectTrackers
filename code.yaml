@@ -4,13 +4,17 @@
 
 repos:
   rt-5gms-application-function: {role: 5GMS Application Function, build: 'C, meson', tests: "ABTS tests in `tests/msaf/`, built as `test-msaf` and registered in meson only when the open5gs subproject builds tests; the recipe found no documented command to run them and CI runs no unit tests; the first card documents the command it used"}
+  rt-media-application-function: {role: Media Application Function (Release 19; the successor of rt-5gms-application-function, private), build: 'C, meson', tests: "see the repository's tests/ folder (private repository: a card names the test, not a link)", private: true}
   rt-5gms-application-server: {role: 5GMS Application Server, build: 'Python, pyproject', tests: "none: no unit-test framework (the recipe says so); `tests/` is a manual M3 client that drives a running AS. The first card adds the first automated test (for Python, pytest) and documents the command"}
   rt-5gms-media-session-handler: {role: Android Media Session Handler, build: 'Kotlin, Gradle', tests: "JUnit 4; the only unit test is a placeholder; no documented command to run one (the recipe); the first card replaces it with real tests and documents the command"}
   rt-5gms-media-stream-handler: {role: Android Media Stream Handler (player side), build: 'Kotlin, Gradle', tests: "JUnit 4 with MockK and Robolectric in `app/src/test/`; see the recipe for what runs"}
   rt-5gms-common-android-library: {role: Shared Android library, build: 'Kotlin, Gradle', tests: "JUnit 4, 10 plain JVM tests in `app/src/test/`; no documented command to run them (the recipe)"}
   rt-5gms-application: {role: 5GMS-aware Android application, build: 'Kotlin, Gradle', tests: "JUnit 4: `./gradlew test` from `fivegmag_5GMSdAwareApplication/` (the recipe)"}
   rt-5gms-application-provider: {role: 5GMS Application Provider, build: 'Python, Docker', tests: "no unit tests; one pytest integration test in `management-ui/tests/` that needs a running UI and AF"}
+  rt-media-application-provider: {role: Media Application Provider (Release 19; the successor of rt-5gms-application-provider, private), build: 'Python, Docker', tests: "see the repository's python/ and management-ui/ folders (private repository)", private: true}
+  rt-media-origin: {role: Media Origin Server and Packager (private), build: 'JavaScript/TypeScript web application', tests: "see its README (private repository)", private: true}
   rt-5gms-examples: {role: Docker set-up and an Express mock AF, build: 'JavaScript, Docker', tests: "none; the examples are exercise runs"}
+  ocudu: {role: 'OCUDU, the Linux Foundation open source 5G CU and DU (the 5G MBS work is on 5mbs-development and feature/mbs-multicast)', build: 'C++, CMake', tests: "see its README (private repository)", private: true}
   rt-mbs-function: {role: MBS Function (with the MBS Application Function), build: 'C++, meson', tests: "none runs today: the README names `meson test -C build regression` but no such suite is registered (both `test()` lines in `tests/meson.build` are commented out); the first card registers real tests in meson and documents the command"}
   rt-mbs-transport-function: {role: MBS Transport Function, build: 'C++, meson', tests: "`meson test -C build --suite rt-mbs-transport-function` (README); hand-written executables, no framework"}
   rt-libflute: {role: FLUTE library, build: 'C++, CMake', tests: "GoogleTest: `ctest --test-dir build/tests -R '^unit:' --output-on-failure` (CI)"}
@@ -39,14 +43,15 @@ boards:
   5gms:
     exercise: 'rt-5gms-examples (its recipe says what it covers: a Docker set-up and an Express mock AF that serves M5 and M8 only). For M3 (AF to AS) the AS repository has a command-line M3 client in `tests/` (see the AS recipe). A peer that these do not cover is a mock that you write; say in the pull request what each mock stands for.'
     functions:
-      - {names: [AF], repos: [rt-5gms-application-function]}
+      - {names: [AF, Media AF, Media Application Function], repos: [rt-5gms-application-function, rt-media-application-function]}
       - {names: [AS], repos: [rt-5gms-application-server]}
       - {function: Media Session Handler, names: [Media Session Handler, MSH], repos: [rt-5gms-media-session-handler, rt-5gms-common-android-library]}
       - {function: Media Stream Handler, names: [Media Stream Handler, Media Player, Media Streamer, 5GMSd Client, 5GMSu Client, 5GMS Client, Media Client, Media Access Client, Media Access Function],
          repos: [rt-5gms-media-stream-handler, rt-5gms-common-android-library]}
       - {function: 5GMS-Aware Application, names: [5GMSd-Aware Application, 5GMSu-Aware Application, 5GMS-Aware Application, Media-aware Application], repos: [rt-5gms-application]}
       - {function: Application Provider, names: [5GMS Application Provider, 5GMSd Application Provider, 5GMSu Application Provider, Media Application Provider, Application Provider, Application Service Provider],
-         repos: [rt-5gms-application-provider]}
+         repos: [rt-5gms-application-provider, rt-media-application-provider]}
+      - {function: Media Server and Packager, names: [Media Server, Media Origin, Origin Server, Packager, Content Packager, Media Packager, Content Server, Content Preparation], repos: [rt-media-origin]}
       - {names: [PCF, NEF, BSF], repos: [open5gs, rt-5gc-service-consumers]}
   mbs:
     exercise: 'rt-mbs-examples (its recipe: an Open5GS MB-SMF, an MBS-enhanced AMF and an srsRAN gNB, a mock media server and scripts). A peer that it does not cover is a mock that you write; say in the pull request what each mock stands for.'
@@ -56,8 +61,9 @@ boards:
       - {function: MBS Client, names: [MBS Client, MBSTF Client, MBSF Client, MBMS Client], repos: [rt-mbs-client]}
       - {function: MBS-Aware Application, names: [MBS Application, MBS-Aware Application, Individual MBS Application], repos: [rt-mbs-application]}
       - {names: [MBS Application Provider], repos: [rt-mbs-application-provider]}
+      - {function: Media Server and Packager, names: [Media Server, Media Origin, Origin Server, Packager, Content Packager, Content Server], repos: [rt-media-origin]}
       - {names: [MBSMF, SMF, AMF, UPF, UP Function, NEF, PCF, NRF, BSF, UDM, UDR, NF, NF/NEF], repos: [open5gs]}
-      - {names: [NG-RAN, N2 Message Handler], repos: [srsRAN_Project_mbs]}
+      - {names: [NG-RAN, N2 Message Handler], repos: [srsRAN_Project_mbs, ocudu]}
       - {function: UE, names: [UE, User equipment], repos: [srsRAN_4G_mbs]}
     features:
       - {match: FLUTE, repos: [rt-libflute]}
