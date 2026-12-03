@@ -40,6 +40,8 @@ The audit looks for the code of a function here, and a task is built here. Each 
 | Client: Media Stream Handler | Android player side | [rt-5gms-media-stream-handler](https://github.com/5G-MAG/rt-5gms-media-stream-handler) | Kotlin, Gradle | Gradle test tasks | [rt-5gms-media-stream-handler](recipes/rt-5gms-media-stream-handler.md) |
 | Client: common library and application | Shared library and 5GMS-aware application | [rt-5gms-common-android-library](https://github.com/5G-MAG/rt-5gms-common-android-library), [rt-5gms-application](https://github.com/5G-MAG/rt-5gms-application) | Kotlin, Gradle | Gradle test tasks | [rt-5gms-common-android-library](recipes/rt-5gms-common-android-library.md)<br>[rt-5gms-application](recipes/rt-5gms-application.md) |
 | App Provider | 5GMS Application Provider | [rt-5gms-application-provider](https://github.com/5G-MAG/rt-5gms-application-provider) | Python, Docker | see its README | [rt-5gms-application-provider](recipes/rt-5gms-application-provider.md) |
+| Media AF (Release 19) | Media Application Function, the Release 19 successor of the AF (TS 26.510, TS 26.512) | rt-media-application-function (private) | C, meson | see its README | none (private) |
+| Media Application Provider (Release 19) | The Release 19 successor of the App Provider: provisioning at M1 and the event consumer | rt-media-application-provider (private) | Python, Docker | see its README | none (private) |
 | Examples, mock AF | Docker set-up and an Express mock AF to exercise a feature | [rt-5gms-examples](https://github.com/5G-MAG/rt-5gms-examples) | JavaScript, Docker | exercise runs | [rt-5gms-examples](recipes/rt-5gms-examples.md) |
 
 ### MBS (user services and system)
