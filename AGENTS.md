@@ -19,18 +19,18 @@ Everything is drawn from the specifications alone and starts as Not audited. A s
 
 | Status | Meaning | Set by | Next |
 | --- | --- | --- | --- |
-| Overall Progress | The overarching issues: the feature cards. Each shows a progress bar over its tasks (GitHub's sub-issue progress). They are never claimed or moved by hand | the filing tool | none |
-| Not audited | From the specification, unknown status: nobody has read the code for this card yet | the filing tool | the audit moves it to Bugs, Specification issue, Backlog, In progress, In review, Completed or Needs review |
-| Backlog | Gap found, a case is absent: nothing of it is started anywhere (no code on `main`, `development` or any branch). A specification defect is never Backlog | the audit | In progress |
-| In progress | Developers are building it: code exists in a branch, or part of the cases are implemented and the others are not | the audit, or whoever claimed it | In review, or back to Backlog when the claim is released and nothing is left |
-| Bugs | A case is wrongly implemented: code exists and does something other than the specification says (a case Differs). It wins over the other columns: the report lists the other cases too | the audit | In progress |
-| Specification issue | The specification may have a defect: a case contradicts itself or another clause, or cannot be built as written. Say which clause and why in the report. Not Backlog, not Bugs | the audit | a person only (the defect is taken to the specification body, or the card is moved on with a note) |
-| In review | A pull request is open (or the code is on `development` and not yet on `main`) | the author, when opening it | Completed, or back to In progress |
-| Completed | Apparently implemented, waiting cross-check: every case reads as Implemented on `main`. The audit reads code, it does not run it, so it never moves a card further | the audit or the author | Supported, or back to In progress, Bugs or Backlog |
-| Needs review | Requires an expert to decide: the readers could not settle the cases | the audit | a person only |
-| Supported | Implemented on `main`, with a passing test that names each case, and cross-checked by someone other than the author. The issue is closed | the verifier | none |
+| Overall Progress | Summary of the other columns, one card per feature. Each shows a progress bar over its tasks. Never claimed or moved by hand | the filing tool | none |
+| Not audited | Empty once audited. Only new cards start here: nobody has read the code for them yet | the filing tool | the audit moves it to Bugs, Specification issue, Backlog, In progress, In review, Completed or Needs review |
+| Backlog | Not implemented in any branch. A specification defect is never Backlog | the audit | In progress |
+| In progress | Implemented only in a branch other than `main` or `development`, or only some of the cases are implemented | the audit, or whoever claimed it | In review, or back to Backlog when the claim is released and nothing is left |
+| Bugs | Implemented on `main` or `development`, but wrongly (a case Differs). It wins over the other columns: the report lists the other cases too | the audit | In progress |
+| Specification issue | The specification contradicts itself or another clause, or cannot be built as written. Say which clause and why in the report | the audit | a person only (the defect is taken to the specification body, or the card is moved on with a note) |
+| In review | Implemented on `development` and not yet on `main` | the author, when opening it | Completed, or back to In progress |
+| Completed | Implemented on `main` (every case reads as Implemented), waiting for a passing test and a cross-check. The audit never moves a card further | the audit or the author | Supported, or back to In progress, Bugs or Backlog |
+| Needs review | A person must decide: the readers could not settle the cases | the audit | a person only |
+| Supported | Implemented on `main`, with a passing test that names each case, cross-checked by someone other than the author. The issue is closed | the verifier | none |
 
-How the audit sets the Status of a task: any case Differs, Bugs; else any case Specification inconsistent, Specification issue; else every case Absent (nothing anywhere), Backlog; else only cases the readers could not settle, Needs review; else any case Absent or Partly implemented, or the code only on a branch, In progress; else code on `development` and not on `main`, In review; else every case Implemented on `main`, Completed.
+How the audit sets the Status of a task, reading `main`, `development` and every other branch of the repositories, and running the tests where it can: any case Differs on `main` or `development`, Bugs; else any case Specification inconsistent, Specification issue; else only cases the readers could not settle, Needs review; else every case Absent in every branch, Backlog; else any case Absent or Partly implemented, or implemented only in a branch other than `main` or `development`, In progress; else any case implemented on `development` and not on `main`, In review; else every case Implemented on `main`, Completed. Supported is set by the verifier (see Cross-check).
 
 ## Audit (Not audited)
 
@@ -42,7 +42,7 @@ How the audit sets the Status of a task: any case Differs, Bugs; else any case S
    - **Absent**: nothing in the code does it.
    - **Specification inconsistent**: the case cannot be built as written (it contradicts another clause or itself). Say which clause.
    - **Not applicable**: the case does not fall on this function (the statement was placed here by the reading rules by mistake), or it is a `may` case that the feature does not need and nobody implements (say Not applicable (optional)). Say why. A person checks the first kind; neither counts as a gap.
-4. Post the audit report (below). Then set the Status as the table above says: any Differs case, Bugs; else any Specification inconsistent case, Specification issue; else every case Absent, Backlog; else a case you cannot settle only, Needs review; else some cases Absent or Partly implemented, In progress; else every case Implemented, Completed.
+4. Post the audit report (below). Then set the Status as the table above says: any case Differs on `main` or `development`, Bugs; else any case Specification inconsistent, Specification issue; else only cases the readers could not settle, Needs review; else every case Absent in every branch, Backlog; else any case Absent or Partly implemented, or implemented only in a branch other than `main` or `development`, In progress; else any case implemented on `development` and not on `main`, In review; else every case Implemented on `main`, Completed. Supported is set by the verifier (see Cross-check).
 
 A code reading is not a run. Say in the report which cases you also ran, and which you only read.
 
@@ -98,7 +98,7 @@ Every case that asks for behaviour (`shall`, `should`, a `may` you implement, an
 2. Read the whole issue and the audit report. Implement each case that is Absent or Differs, in the repository named in the audit report, with one test per case (see Tests are required above; where the repository has no test framework, adding one is part of this card).
 3. Exercise the feature as the issue says (the flow of the clause, between the function and its peers, against the reference implementations or mocks) and attach the log and the messages exchanged to the pull request.
 4. Open the pull request (one in each repository when the cases fall in several; each links the issue), quote each clause as `Basis: <specification> <version> clause <x.y.z>: "<sentence>"`, name the test that covers each case, run `3gpp-verify --commits <base>..HEAD --strict`, and set the Status to In review.
-5. When it is merged (all of them, when there are several), set the Status to Completed. The pull request goes against the branch the recipe of the repository names under Conventions for contributors (for most 5G-MAG repositories `development`); the audit reads `main`.
+5. When it is merged into `development` (all of them, when there are several), the Status is In review; when it reaches `main`, set it to Completed. The pull request goes against the branch the recipe of the repository names under Conventions for contributors (for most 5G-MAG repositories `development`); the audit reads `main`, `development` and the other branches.
 
 ## Claims
 
