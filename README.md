@@ -11,6 +11,8 @@ Implementation boards of the 5G-MAG projects. The high-level roadmaps stay in [5
 
 ## Finding work
 
+![How a card moves on the boards, by where its code is: Backlog, In progress (another branch), In review (development), Completed (main), Supported (main, tested, cross-checked); Specification issue, Bugs and Needs review from any column](docs/project-board-workflow.svg)
+
 The board views: Kanban (by Status), Ready to pick (Backlog or Bugs, no assignee), Features and Tasks (tables: group them by Introduced in, to see what came with Rel-17, Rel-18, Rel-19 or Rel-20, or by Parent issue, to see the tasks under their feature, with the view menu). The fields: Status, Kind (Feature or Task), Part, Introduced in, Feature, Component (the function named by the specification), Document, Clause, Claimed by, Code repository (set by the audit) and Cases.
 
 ## The boards and the projects they belong to
