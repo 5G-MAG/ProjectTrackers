@@ -13,14 +13,13 @@ Read a card with `gh issue view <number> -R 5G-MAG/ProjectTrackers --json title,
 
 Each card links the public 3GPP archive of its specifications, where the full clause can be read.
 
-Everything is drawn from the specifications alone and starts as Not audited. A sentence is placed in the release where it first appeared; a sentence that a later release only reworded keeps the earlier release. The specifications of the 5G MBS board were read from Release 17 on and those of the 5G Broadcast board from Release 16 on, and both hold older text (legacy MBMS, LTE), so on the first release of these two boards Rel-N means Release N or earlier. The board column (Status) says where a task stands; the field Introduced in says the release its cases came with, so "what is new in Rel-19" is a filter.
+Everything is drawn from the specifications alone and starts in Backlog with no audit comment yet. A sentence is placed in the release where it first appeared; a sentence that a later release only reworded keeps the earlier release. The specifications of the 5G MBS board were read from Release 17 on and those of the 5G Broadcast board from Release 16 on, and both hold older text (legacy MBMS, LTE), so on the first release of these two boards Rel-N means Release N or earlier. The board column (Status) says where a task stands; the field Introduced in says the release its cases came with, so "what is new in Rel-19" is a filter.
 
 ## The statuses, and who may move a card
 
 | Status | Meaning | Set by | Next |
 | --- | --- | --- | --- |
 | Overall Progress | Summary of the other columns, one card per feature. Each shows a progress bar over its tasks. Never claimed or moved by hand | the filing tool | none |
-| Not audited | Empty once audited. Only new cards start here: nobody has read the code for them yet | the filing tool | the audit moves it to Bugs, Specification issue, Backlog, In progress, In review, Completed or Needs review |
 | Backlog | Not implemented in any branch. A specification defect is never Backlog | the audit | In progress |
 | In progress | Implemented only in a branch other than `main` or `development`, or only some of the cases are implemented | the audit, or whoever claimed it | In review, or back to Backlog when the claim is released and nothing is left |
 | Bugs | Implemented on `main` or `development`, but wrongly (a case Differs). It wins over the other columns: the report lists the other cases too | the audit | In progress |
@@ -32,9 +31,9 @@ Everything is drawn from the specifications alone and starts as Not audited. A s
 
 How the audit sets the Status of a task, reading `main`, `development` and every other branch of the repositories, and running the tests where it can: any case Differs on `main` or `development`, Bugs; else any case Specification inconsistent, Specification issue; else only cases the readers could not settle, Needs review; else every case Absent in every branch, Backlog; else any case Absent or Partly implemented, or implemented only in a branch other than `main` or `development`, In progress; else any case implemented on `development` and not on `main`, In review; else every case Implemented on `main`, Completed. Supported is set by the verifier (see Cross-check).
 
-## Audit (Not audited)
+## Audit (a Backlog card with no audit comment)
 
-1. Pick a task with the Status Not audited and no assignee. Take the feature or function you were asked to work on. Claim it (see Claims below) with the comment `auditing`. If someone else is already assigned, pick another task.
+1. Pick a task in Backlog that has no audit comment yet and no assignee. Take the feature or function you were asked to work on. Claim it (see Claims below) with the comment `auditing`. If someone else is already assigned, pick another task.
 2. Read the clause at the pinned version with the command in the issue. The sentences in the table are quotes, not the whole clause.
 3. Find the code of the component in the repositories listed under [Where the code is](README.md#where-the-code-is-and-how-to-build-and-test-it), at the head of `main`. Judge each case:
    - **Implemented**: the code does what the case says.
