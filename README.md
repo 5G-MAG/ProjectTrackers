@@ -115,7 +115,7 @@ Each task card carries a block "Where to build, test and exercise" with the repo
 
 ## Tools, and how to read a card
 
-The cards give the exact command to read each clause (`3gpp-clause show --spec <number> --version <version> --clause <x.y.z> --cite`) and link the public 3GPP archive of each specification. Read a card with `gh issue view <number> -R 5G-MAG/ProjectTrackers --json title,body,labels,state,assignees` (the plain form can fail with a Projects (classic) error on some versions of `gh`) or `gh api repos/5G-MAG/ProjectTrackers/issues/<number>`. Pull requests go against the branch the recipe of the repository names under Conventions for contributors (for most 5G-MAG repositories `development`); the audit reads `main`.
+The cards give the exact command to read each clause (`3gpp-clause show --spec <number> --version <version> --clause <x.y.z> --cite`) and link the public 3GPP archive of each specification. Read a card with `gh issue view <number> -R 5G-MAG/ProjectTrackers --json title,body,labels,state,assignees` (the plain form can fail with a Projects (classic) error on some versions of `gh`) or `gh api repos/5G-MAG/ProjectTrackers/issues/<number>`. Pull requests go against the branch the recipe of the repository names under Conventions for contributors (for most 5G-MAG repositories `development`); the audit reads `main`, `development` and the other branches.
 
 A function with no repository here (a standard function nobody has implemented yet) has none to build in: the audit says so, and the task starts from the specification.
 
