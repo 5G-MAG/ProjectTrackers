@@ -22,7 +22,7 @@ Every board has the same columns. The column says where the code is.
 | Column | Meaning |
 | --- | --- |
 | Backlog | Not implemented in any branch |
-| In progress | Implemented only in a branch other than `main` or `development`, or only some of the cases are implemented. Has a Strategy comment |
+| In progress | Implemented only in a branch other than `main` or `development`, or only some of the cases are implemented. A task gets a Strategy comment when it goes into this column |
 | In review | Implemented on `development`, not yet on `main` |
 | Completed | Implemented on `main` |
 | Supported | On `main`, a passing test for each case, cross-checked by someone other than the author. The issue is closed |
