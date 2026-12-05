@@ -21,7 +21,7 @@ Everything is drawn from the specifications alone and starts in Backlog with no 
 | --- | --- | --- | --- |
 | Overall Progress | Summary of the other columns, one card per feature. Each shows a progress bar over its tasks. Never claimed or moved by hand | the filing tool | none |
 | Backlog | Not implemented in any branch. A specification defect is never Backlog | the audit | In progress |
-| In progress | Implemented only in a branch other than `main` or `development`, or only some of the cases are implemented | the audit, or whoever claimed it | In review, or back to Backlog when the claim is released and nothing is left |
+| In progress | Implemented only in a branch other than `main` or `development`, or only some of the cases are implemented. It carries a Strategy comment ([below](#the-strategy-comment-in-progress)) | the audit, or whoever claimed it | In review, or back to Backlog when the claim is released and nothing is left |
 | Bugs | Implemented on `main` or `development`, but wrongly (a case Differs). It wins over the other columns: the report lists the other cases too | the audit | In progress |
 | Specification issue | The specification contradicts itself or another clause, or cannot be built as written. Say which clause and why in the report | the audit | a person only (the defect is taken to the specification body, or the card is moved on with a note) |
 | In review | Implemented on `development` and not yet on `main` | the author, when opening it | Completed, or back to In progress |
@@ -41,7 +41,7 @@ How the audit sets the Status of a task, reading `main`, `development` and every
    - **Absent**: nothing in the code does it.
    - **Specification inconsistent**: the case cannot be built as written (it contradicts another clause or itself). Say which clause.
    - **Not applicable**: the case does not fall on this function (the statement was placed here by the reading rules by mistake), or it is a `may` case that the feature does not need and nobody implements (say Not applicable (optional)). Say why. A person checks the first kind; neither counts as a gap.
-4. Post the audit report (below). Then set the Status as the table above says: any case Differs on `main` or `development`, Bugs; else any case Specification inconsistent, Specification issue; else only cases the readers could not settle, Needs review; else every case Absent in every branch, Backlog; else any case Absent or Partly implemented, or implemented only in a branch other than `main` or `development`, In progress; else any case implemented on `development` and not on `main`, In review; else every case Implemented on `main`, Completed. Supported is set by the verifier (see Cross-check).
+4. Post the audit report (below). Then set the Status as the table above says (and when it is In progress, post the Strategy comment, [below](#the-strategy-comment-in-progress)): any case Differs on `main` or `development`, Bugs; else any case Specification inconsistent, Specification issue; else only cases the readers could not settle, Needs review; else every case Absent in every branch, Backlog; else any case Absent or Partly implemented, or implemented only in a branch other than `main` or `development`, In progress; else any case implemented on `development` and not on `main`, In review; else every case Implemented on `main`, Completed. Supported is set by the verifier (see Cross-check).
 
 A code reading is not a run. Say in the report which cases you also ran, and which you only read.
 
@@ -63,6 +63,23 @@ Decision: <Bugs | Specification issue | Backlog | In progress | In review | Comp
 ````
 
 Evidence is the file and line (or the test) in a public 5G-MAG repository. For a private repository give the test name only. Everything on this board is public.
+
+## The strategy comment (In progress)
+
+A task that goes to In progress also gets a short **Strategy** comment: **how** the code implements its cases. The card already says what the specification requires, so the comment is written from the code, not from the specification, and it never repeats the specification. Where the specification is not explicit about how to implement something, the comment says which approach the solution follows.
+
+Whoever sets In progress posts it: the audit, when it finds code in a branch or some of the cases implemented, or the author who claimed the card, as soon as the branch has code. Keep it brief (a few sentences) and in plain words for people. Say where the code lives (repository, branch, modules), the approach (the data flow, the main functions or classes, the libraries or the pattern used), the choices the specification leaves open, and what is not covered yet. When the approach changes, post a new comment in the same form: the latest one counts.
+
+````
+Strategy of #<issue>, function <the function the card names>
+Code: <repository>@<commit or branch>, read on <date>.
+
+<A few sentences: how it is implemented, read from the code. Where the specification does not say how, the approach the solution follows.>
+
+Evidence: <path:line in a public repository>
+````
+
+Evidence is the file and line in a public 5G-MAG repository, as in the audit report.
 
 ## Cases that do not ask for behaviour
 
@@ -93,7 +110,7 @@ Every case that asks for behaviour (`shall`, `should`, a `may` you implement, an
 
 ## Build (Backlog)
 
-1. Pick a task with the Status Backlog or Bugs (fix the Bugs first), and no assignee. Claim it (see Claims below), set the Status to In progress. If someone else is already assigned, pick another task. The first assignee keeps it.
+1. Pick a task with the Status Backlog or Bugs (fix the Bugs first), and no assignee. Claim it (see Claims below), set the Status to In progress, and post the Strategy comment as soon as the branch has code (how it implements the cases, read from that code; see [The strategy comment](#the-strategy-comment-in-progress)). If someone else is already assigned, pick another task. The first assignee keeps it.
 2. Read the whole issue and the audit report. Implement each case that is Absent or Differs, in the repository named in the audit report, with one test per case (see Tests are required above; where the repository has no test framework, adding one is part of this card).
 3. Exercise the feature as the issue says (the flow of the clause, between the function and its peers, against the reference implementations or mocks) and attach the log and the messages exchanged to the pull request.
 4. Open the pull request (one in each repository when the cases fall in several; each links the issue), quote each clause as `Basis: <specification> <version> clause <x.y.z>: "<sentence>"`, name the test that covers each case, run `3gpp-verify --commits <base>..HEAD --strict`, and set the Status to In review.
@@ -130,6 +147,7 @@ The verifier runs the tests itself. A report that only repeats what the author o
 
 - Never work on a feature card: move its tasks. Never edit the machine block under **For an agent** or the table of cases. Comment instead. The tick list is ticked only by the verifier.
 - Never cross-check your own work, and never set Supported on it. The auditor and the verifier of a card are not the same agent.
+- A task in In progress has a Strategy comment: how the code implements it, read from the code. Never copy it from the specification.
 - A card that someone parks stays in Backlog (there is no On hold column). Needs review is set by the audit; only a person moves a card out of it.
 - If an issue looks wrong (the specification says something else, or a case does not apply), comment with the clause and the reason and leave the Status. A person decides.
 - Write each status change as a comment: `Status: <from> to <to>. Why: <one line>. Evidence: <audit report, pull request, test names, commit>`.
