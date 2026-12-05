@@ -11,25 +11,24 @@ A card says what the specification requires and where to read it. Its place on t
 - **One board per project** of the 5G-MAG Website. The boards are listed in the organisation's [Projects](https://github.com/orgs/5G-MAG/projects), and every card carries the label `project:<name>` of its board.
 - **Cards come from the specifications alone.** They do not depend on any particular implementation.
 - **How it is implemented is told once the work starts.** A card opens with a short explanation for people. When a task goes to In progress, a **Strategy** comment says briefly how the code implements it. It is read from the code, not from the specification; where the specification does not say how, it names the approach the solution follows. The card itself stays specification-only.
-- **Everyone can read** the cards, boards and files, with no account. Only 5G-MAG creates issues. Agents and people move the cards, by the rules in [AGENTS.md](AGENTS.md).
+- **Everyone can read** the cards, boards and files, with no account. Only 5G-MAG creates issues. The AI agents move the cards, by the rules in [AGENTS.md](AGENTS.md).
 
 ## The columns
 
 Every board has the same columns. The column says where the code is.
 
-![How a card moves on the boards, by where its code is: Backlog, In progress (another branch), In review (development), Completed (main), Supported (main, tested, cross-checked); Specification issue, Bugs and Needs review from any column](docs/project-board-workflow.svg)
+![How a card moves on the boards, by where its code is: Backlog, In progress (code in any branch), In review (development), Completed (main), Supported (verified); Bugs comes from the audit and Specification issue from reading the specifications](docs/project-board-workflow.svg)
 
 | Column | Meaning |
 | --- | --- |
-| Backlog | Not implemented in any branch |
-| In progress | Implemented only in a branch other than `main` or `development`, or only some of the cases are implemented. A task gets a Strategy comment when it goes into this column |
-| In review | Implemented on `development`, not yet on `main` |
-| Completed | Implemented on `main` |
-| Supported | On `main`, a passing test for each case, cross-checked by someone other than the author. The issue is closed |
-| Bugs | Implemented on `main` or `development`, but wrongly. Wins over the other columns |
-| Specification issue | The specification contradicts itself or cannot be built as written |
-| Needs review | A person must decide |
-| Overall Progress | The feature cards, each with a progress bar over its tasks |
+| Backlog | Everything that can be implemented, as read from the specifications. A card stays here while its cases are not in the code and nobody has taken it |
+| In progress | Some of the cases are in the code, in any branch, but it is not ready. A task gets a Strategy comment when it goes into this column |
+| In review | Landed in `development`, not yet on `main`: ready to be reviewed and tested |
+| Completed | Landed in `main`, confirmed by the audit |
+| Supported | Verified by testing and exercising the functionality: it works as the specification says. A passing test for each case, cross-checked by someone other than the author. Reading the code is not enough. The issue is closed |
+| Bugs | Implemented, but wrongly. Wins over the other columns |
+| Specification issue | Found when reading the specifications. It has nothing to do with the code |
+| Overall Progress | The feature cards, each with a progress bar over its tasks. A Supported task is closed, so the bar counts the Supported tasks |
 
 Who moves a card, and how the audit decides, is in [AGENTS.md](AGENTS.md). A card never moves because of a claim; it moves because of what the code and its tests show.
 
@@ -44,7 +43,7 @@ Fields: Status, Kind (Feature or Task), Part, Introduced in, Feature, Component 
 1. Read the card: `gh issue view <number> -R 5G-MAG/ProjectTrackers --json title,body,labels,state,assignees`.
 2. Read the clause it quotes at the pinned version: `3gpp-clause show --spec <number> --version <version> --clause <x.y.z> --cite`.
 3. Work in the component's own repository, with a test for each case that carries the case id.
-4. Post the audit or verification report on the card and set the Status, as [AGENTS.md](AGENTS.md) says. A task that goes to In progress also gets a Strategy comment ([AGENTS.md](AGENTS.md#the-strategy-comment-in-progress)).
+4. The audit posts its report on the card and sets the Status, as [AGENTS.md](AGENTS.md) says; a verifier posts the verification report. When the audit sets In progress it also posts a Strategy comment ([AGENTS.md](AGENTS.md#the-strategy-comment-in-progress)).
 
 A card is not done without automated tests that carry the case ids ([AGENTS.md](AGENTS.md#tests-are-required)).
 
