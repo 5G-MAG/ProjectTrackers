@@ -34,7 +34,7 @@ Who moves a card, and how the audit decides, is in [AGENTS.md](AGENTS.md). A car
 
 ## Finding work
 
-Views: Kanban (by Status), Ready to pick (Backlog or Bugs, nobody assigned), and tables of Features and Tasks, grouped by the release they came with (Introduced in) or by their feature (Parent issue).
+View: the Kanban, by Status. To find work, filter it on the Status Backlog or Bugs with nobody assigned; the fields below can be used to group or filter it by the release a card came with (Introduced in) or by its feature (Parent issue).
 
 Fields: Status, Kind (Feature or Task), Part, Introduced in, Feature, Component (the function the specification names), Document, Clause, Claimed by, Code repository and Cases.
 
