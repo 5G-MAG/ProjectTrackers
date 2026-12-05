@@ -68,7 +68,7 @@ Evidence is the file and line (or the test) in a public 5G-MAG repository. For a
 
 A task that goes to In progress also gets a short **Strategy** comment: **how** the code implements its cases. The card already says what the specification requires, so the comment is written from the code, not from the specification, and it never repeats the specification. Where the specification is not explicit about how to implement something, the comment says which approach the solution follows.
 
-Whoever sets In progress posts it: the audit, when it finds code in a branch or some of the cases implemented, or the author who claimed the card, as soon as the branch has code. Keep it brief (a few sentences) and in plain words for people. Say where the code lives (repository, branch, modules), the approach (the data flow, the main functions or classes, the libraries or the pattern used), the choices the specification leaves open, and what is not covered yet. When the approach changes, post a new comment in the same form: the latest one counts.
+Only a task that goes into In progress gets one, at that moment. Tasks that were already In progress on 5 December 2026, when this rule began, are not filled in afterwards. Whoever sets In progress posts it: the audit, when it finds code in a branch or some of the cases implemented, or the author who claimed the card, as soon as the branch has code. Keep it brief (a few sentences) and in plain words for people. Say where the code lives (repository, branch, modules), the approach (the data flow, the main functions or classes, the libraries or the pattern used), the choices the specification leaves open, and what is not covered yet. When the approach changes, post a new comment in the same form: the latest one counts.
 
 ````
 Strategy of #<issue>, function <the function the card names>
@@ -147,7 +147,7 @@ The verifier runs the tests itself. A report that only repeats what the author o
 
 - Never work on a feature card: move its tasks. Never edit the machine block under **For an agent** or the table of cases. Comment instead. The tick list is ticked only by the verifier.
 - Never cross-check your own work, and never set Supported on it. The auditor and the verifier of a card are not the same agent.
-- A task in In progress has a Strategy comment: how the code implements it, read from the code. Never copy it from the specification.
+- A task that goes into In progress gets a Strategy comment at that moment: how the code implements it, read from the code. Never copy it from the specification.
 - A card that someone parks stays in Backlog (there is no On hold column). Needs review is set by the audit; only a person moves a card out of it.
 - If an issue looks wrong (the specification says something else, or a case does not apply), comment with the clause and the reason and leave the Status. A person decides.
 - Write each status change as a comment: `Status: <from> to <to>. Why: <one line>. Evidence: <audit report, pull request, test names, commit>`.
