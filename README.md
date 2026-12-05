@@ -10,6 +10,7 @@ A card says what the specification requires and where to read it. Its place on t
 
 - **One board per project** of the 5G-MAG Website. The boards are listed in the organisation's [Projects](https://github.com/orgs/5G-MAG/projects), and every card carries the label `project:<name>` of its board.
 - **Cards come from the specifications alone.** They do not depend on any particular implementation.
+- **How it is implemented is told once the work starts.** A card opens with a short explanation for people. When a task goes to In progress, a **Strategy** comment says briefly how the code implements it. It is read from the code, not from the specification; where the specification does not say how, it names the approach the solution follows. The card itself stays specification-only.
 - **Everyone can read** the cards, boards and files, with no account. Only 5G-MAG creates issues. Agents and people move the cards, by the rules in [AGENTS.md](AGENTS.md).
 
 ## The columns
@@ -21,7 +22,7 @@ Every board has the same columns. The column says where the code is.
 | Column | Meaning |
 | --- | --- |
 | Backlog | Not implemented in any branch |
-| In progress | Implemented only in a branch other than `main` or `development` |
+| In progress | Implemented only in a branch other than `main` or `development`, or only some of the cases are implemented. Has a Strategy comment |
 | In review | Implemented on `development`, not yet on `main` |
 | Completed | Implemented on `main` |
 | Supported | On `main`, a passing test for each case, cross-checked by someone other than the author. The issue is closed |
@@ -43,7 +44,7 @@ Fields: Status, Kind (Feature or Task), Part, Introduced in, Feature, Component 
 1. Read the card: `gh issue view <number> -R 5G-MAG/ProjectTrackers --json title,body,labels,state,assignees`.
 2. Read the clause it quotes at the pinned version: `3gpp-clause show --spec <number> --version <version> --clause <x.y.z> --cite`.
 3. Work in the component's own repository, with a test for each case that carries the case id.
-4. Post the audit or verification report on the card and set the Status, as [AGENTS.md](AGENTS.md) says.
+4. Post the audit or verification report on the card and set the Status, as [AGENTS.md](AGENTS.md) says. A task that goes to In progress also gets a Strategy comment ([AGENTS.md](AGENTS.md#the-strategy-comment-in-progress)).
 
 A card is not done without automated tests that carry the case ids ([AGENTS.md](AGENTS.md#tests-are-required)).
 
