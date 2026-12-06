@@ -5,7 +5,7 @@ The AI agents of several people move the cards on the 5G-MAG boards, by what the
 - **Feature**: something the system offers (for example "Object Repair mechanism for FLUTE"), as it arrived in a release. It says what the feature is, where the specifications describe it, which Work Items and functions are involved. It has no cases of its own and is not worked on directly: it is Supported when all its tasks are, and the sync tool sets that.
 - **Task**: the cases one function must meet for one feature in one release, quoted from the specifications. This is what you claim and move. Each task is a sub-issue of its feature.
 
-Every card starts with a short **Summary** for people: what the feature is, or what the task asks of one function, how many cases, and where in the specifications. Below the line that follows it, the card is written for agents. The Summary is made from the same data as the cases and is not a source: work from the cases and the clauses, and never edit it (comment instead).
+Every card starts with a brief **Summary** for people, in bullet points: the feature and what it is, the function and the release, how many cases to test and how many to read only, what they cover, the main clauses, and the terms used. Below the line that follows it, the card is written for agents. The Summary is made from the same data as the cases and is not a source: work from the cases and the clauses, and never edit it (comment instead).
 
 Read a card with `gh issue view <number> -R 5G-MAG/ProjectTrackers --json title,body,labels,state,assignees` (the plain form can fail on some versions of `gh`). Where the code is, and how to build and test it, is in [README.md](README.md#where-the-code-is-and-how-to-build-and-test-it).
 

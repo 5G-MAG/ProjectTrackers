@@ -14,7 +14,9 @@ repos:
   rt-media-application-provider: {role: Media Application Provider (Release 19; the successor of rt-5gms-application-provider, private), build: 'Python, Docker', tests: "see the repository's python/ and management-ui/ folders (private repository)", private: true}
   rt-media-origin: {role: Media Origin Server and Packager (private), build: 'JavaScript/TypeScript web application', tests: "see its README (private repository)", private: true}
   rt-5gms-examples: {role: Docker set-up and an Express mock AF, build: 'JavaScript, Docker', tests: "none; the examples are exercise runs"}
-  ocudu: {role: 'OCUDU, the Linux Foundation open source 5G CU and DU (the 5G MBS work is on 5mbs-development and feature/mbs-multicast)', build: 'C++, CMake', tests: "see its README (private repository)", private: true}
+  cmcd-toolkit: {role: 'CMCD Toolkit: tools to collect and analyse CMCD (Common Media Client Data) v2; a dependency of 5GMS', build: see its README}
+  rt-cmmf-encoder: {role: 'CMMF Encoder (ETSI TS 103 973), a Go encoder; a dependency of 5GMS', build: Go, tests: '`go test ./...` on its development branch'}
+  ocudu: {role: 'OCUDU, the Linux Foundation open source 5G CU and DU; the RAN dependency of 5GMS and 5G MBS wherever a RAN is needed (the 5G MBS work is on 5mbs-development and feature/mbs-multicast)', build: 'C++, CMake', tests: "see its README (private repository)", private: true}
   rt-mbs-function: {role: MBS Function (with the MBS Application Function), build: 'C++, meson', tests: "none runs today: the README names `meson test -C build regression` but no such suite is registered (both `test()` lines in `tests/meson.build` are commented out); the first card registers real tests in meson and documents the command"}
   rt-mbs-transport-function: {role: MBS Transport Function, build: 'C++, meson', tests: "`meson test -C build --suite rt-mbs-transport-function` (README); hand-written executables, no framework"}
   rt-libflute: {role: FLUTE library, build: 'C++, CMake', tests: "GoogleTest: `ctest --test-dir build/tests -R '^unit:' --output-on-failure` (CI)"}
@@ -25,7 +27,7 @@ repos:
   open5gs: {role: 'Reference 5G core (AMF, SMF, UPF, NEF, PCF, and the MB-SMF and MB-UPF)', build: 'C, meson', tests: '`tests/`'}
   srsRAN_Project_mbs: {role: gNB with MBS, build: 'C++, CMake', private: true}
   srsRAN_4G_mbs: {role: UE with MBS, build: 'C++, CMake, CTest', private: true}
-  rt-5gc-service-consumers: {role: 'Libraries towards 5G core functions (used by the AF)', build: see its README}
+  rt-5gc-service-consumers: {role: 'Libraries that connect the AF to the 5G core: a dependency of the AF; for 5GMS they bridge the PCF and BSF', build: see its README}
   rt-3gpp-swap: {role: 'SWAP reference implementation: a Node.js signalling server and a client library', build: see its README}
   rt-mbms-tx: {role: 'LTE-based 5G Broadcast transmitter (srsRAN-based eNodeB with FeMBMS); no M2 interface and no MCE', build: see its README}
   rt-mbms-tx-for-qrd-and-crd: {role: 'Transmitter for Qualcomm reference devices (legacy mixed cell); also the eNodeB of Emergency Alerts', build: see its README}
