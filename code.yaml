@@ -1,4 +1,4 @@
-# Where the code of each function is, for the cards of the boards. Read by publish.py when it writes a task card, and published next to README.md.
+# Where the code of each function is, for the cards of the boards. Read by publish.py (baseline/5gmag/publish.py in the private repository 5G-MAG/Standards2Deployments) when it writes a task card, and published next to README.md.
 # Every fact here comes from this repository's README tables and recipes, or from the public pages of the 5G-MAG Website (5G Broadcast, Emergency Alerts, RTC,
 # MBS). No repository was read to write it. A function that is not listed has no repository known on that board.
 
