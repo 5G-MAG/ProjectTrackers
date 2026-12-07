@@ -15,7 +15,7 @@ A specification says, requirement by requirement, what a function must do. These
 
 ## How the cards are made
 
-The cards are generated from the specifications alone, not written by hand. Nothing about the code is used.
+The cards are generated from the specifications alone, not written by hand. Nothing about the code is used. The generator is the baseline tool in the private repository 5G-MAG/Standards2Deployments (`baseline/5gmag/`: `publish.py` writes a card, `file_issues.py` files it). The files of this repository, README.md, AGENTS.md, `code.yaml`, the recipes and the two figures in `docs/`, are published from `baseline/5gmag/projects-repo/` there, so a change to them is made there first.
 
 1. **Scope.** The board owner chooses the project, the specifications and the release to work against.
 2. **Cases.** Every normative sentence of those specifications becomes a case: a stable id, a level (`shall`, `should`, `may`, or `describes` when the specification states a behaviour as a fact), the clause, the release in which the sentence first appeared, and the context it needs (the lead-in of a list, the columns of a table row, the figures and tables it points to). Lead-ins, notes and informative text are on the card too, as read-only lines that nobody ticks.
