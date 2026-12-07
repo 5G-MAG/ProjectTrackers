@@ -4,18 +4,19 @@
 
 repos:
   rt-5gms-application-function: {role: 5GMS Application Function, build: 'C, meson', tests: "ABTS tests in `tests/msaf/`, built as `test-msaf` and registered in meson only when the open5gs subproject builds tests; the recipe found no documented command to run them and CI runs no unit tests; the first card documents the command it used"}
-  rt-media-application-function: {role: Media Application Function (Release 19; the successor of rt-5gms-application-function, private), build: 'C, meson', tests: "see the repository's tests/ folder (private repository: a card names the test, not a link)", private: true}
+  rt-media-application-function: {role: 'Media Application Function (Release 19; the successor of rt-5gms-application-function, private)', build: 'C, meson', tests: "see the repository's tests/ folder (private repository: a card names the test, not a link)", private: true}
   rt-5gms-application-server: {role: 5GMS Application Server, build: 'Python, pyproject', tests: "none: no unit-test framework (the recipe says so); `tests/` is a manual M3 client that drives a running AS. The first card adds the first automated test (for Python, pytest) and documents the command"}
   rt-5gms-media-session-handler: {role: Android Media Session Handler, build: 'Kotlin, Gradle', tests: "JUnit 4; the only unit test is a placeholder; no documented command to run one (the recipe); the first card replaces it with real tests and documents the command"}
   rt-5gms-media-stream-handler: {role: Android Media Stream Handler (player side), build: 'Kotlin, Gradle', tests: "JUnit 4 with MockK and Robolectric in `app/src/test/`; see the recipe for what runs"}
   rt-5gms-common-android-library: {role: Shared Android library, build: 'Kotlin, Gradle', tests: "JUnit 4, 10 plain JVM tests in `app/src/test/`; no documented command to run them (the recipe)"}
   rt-5gms-application: {role: 5GMS-aware Android application, build: 'Kotlin, Gradle', tests: "JUnit 4: `./gradlew test` from `fivegmag_5GMSdAwareApplication/` (the recipe)"}
   rt-5gms-application-provider: {role: 5GMS Application Provider, build: 'Python, Docker', tests: "no unit tests; one pytest integration test in `management-ui/tests/` that needs a running UI and AF"}
-  rt-media-application-provider: {role: Media Application Provider (Release 19; the successor of rt-5gms-application-provider, private), build: 'Python, Docker', tests: "see the repository's python/ and management-ui/ folders (private repository)", private: true}
+  rt-media-application-provider: {role: 'Media Application Provider (Release 19; the successor of rt-5gms-application-provider, private)', build: 'Python, Docker', tests: "see the repository's python/ and management-ui/ folders (private repository)", private: true}
   rt-media-origin: {role: Media Origin Server and Packager (private), build: 'JavaScript/TypeScript web application', tests: "see its README (private repository)", private: true}
   rt-5gms-examples: {role: Docker set-up and an Express mock AF, build: 'JavaScript, Docker', tests: "none; the examples are exercise runs"}
   cmcd-toolkit: {role: 'CMCD Toolkit: tools to collect and analyse CMCD (Common Media Client Data) v2; a dependency of 5GMS', build: see its README}
   rt-cmmf-encoder: {role: 'CMMF Encoder (ETSI TS 103 973), a Go encoder; a dependency of 5GMS', build: Go, tests: '`go test ./...` on its development branch'}
+  rt-cmmf-decoder: {role: 'CMMF Decoder (ETSI TS 103 973); the repository is empty', build: see its README}
   ocudu: {role: 'OCUDU, the Linux Foundation open source 5G CU and DU; the RAN dependency of 5GMS and 5G MBS wherever a RAN is needed (the 5G MBS work is on 5mbs-development and feature/mbs-multicast)', build: 'C++, CMake', tests: "see its README (private repository)", private: true}
   rt-mbs-function: {role: MBS Function (with the MBS Application Function), build: 'C++, meson', tests: "none runs today: the README names `meson test -C build regression` but no such suite is registered (both `test()` lines in `tests/meson.build` are commented out); the first card registers real tests in meson and documents the command"}
   rt-mbs-transport-function: {role: MBS Transport Function, build: 'C++, meson', tests: "`meson test -C build --suite rt-mbs-transport-function` (README); hand-written executables, no framework"}
@@ -31,7 +32,7 @@ repos:
   rt-3gpp-swap: {role: 'SWAP reference implementation: a Node.js signalling server and a client library', build: see its README}
   rt-mbms-tx: {role: 'LTE-based 5G Broadcast transmitter (srsRAN-based eNodeB with FeMBMS); no M2 interface and no MCE', build: see its README}
   rt-mbms-tx-for-qrd-and-crd: {role: 'Transmitter for Qualcomm reference devices (legacy mixed cell); also the eNodeB of Emergency Alerts', build: see its README}
-  rt-mbms-gw: {role: MBMS gateway (Sm sender, M1-U), build: see its README}
+  rt-mbms-gw: {role: 'MBMS gateway (Sm sender, M1-U)', build: see its README}
   rt-mbms-bmsc: {role: BM-SC (no SGmb interface), build: see its README}
   rt-mbms-modem: {role: 'Receiver modem: I/Q samples to multicast IP packets', build: see its README}
   rt-mbms-client: {role: 'MBMS client: FLUTE reassembly, service announcement, HTTP', build: see its README}
