@@ -20,7 +20,7 @@ repos:
   ocudu: {role: 'OCUDU, the Linux Foundation open source 5G CU and DU; the RAN dependency of 5GMS and 5G MBS wherever a RAN is needed (the 5G MBS work is on 5mbs-development and feature/mbs-multicast)', build: 'C++, CMake', tests: "see its README (private repository)", private: true}
   rt-mbs-function: {role: MBS Function (with the MBS Application Function), build: 'C++, meson', tests: "none runs today: the README names `meson test -C build regression` but no such suite is registered (both `test()` lines in `tests/meson.build` are commented out); the first card registers real tests in meson and documents the command"}
   rt-mbs-transport-function: {role: MBS Transport Function, build: 'C++, meson', tests: "`meson test -C build --suite rt-mbs-transport-function` (README); hand-written executables, no framework"}
-  rt-libflute: {role: FLUTE library, build: 'C++, CMake', tests: "GoogleTest: `ctest --test-dir build/tests -R '^unit:' --output-on-failure` (CI)"}
+  rt-libflute: {role: 'FLUTE library; a dependency of the MBS Transport Function and the MBS Client (5G MBS) and of the BM-SC and the MBMS Client (5G Broadcast)', build: 'C++, CMake', tests: "GoogleTest: `ctest --test-dir build/tests -R '^unit:' --output-on-failure` (CI)"}
   rt-mbs-examples: {role: 'Docker set-up, mock media server, scripts to exercise a feature', build: 'Shell, Docker', tests: "API tests against running functions: `pytest -v -s test_mbsf_crud.py` from `test/` (the recipe)"}
   rt-mbs-client: {role: MBS client, private: true}
   rt-mbs-application: {role: MBS-aware application, private: true}
@@ -60,8 +60,8 @@ boards:
     exercise: 'rt-mbs-examples (its recipe: an Open5GS MB-SMF, an MBS-enhanced AMF and an srsRAN gNB, a mock media server and scripts). A peer that it does not cover is a mock that you write; say in the pull request what each mock stands for.'
     functions:
       - {names: [MBSF, MBS Function, AF], repos: [rt-mbs-function]}
-      - {names: [MBSTF], repos: [rt-mbs-transport-function]}
-      - {function: MBS Client, names: [MBS Client, MBSTF Client, MBSF Client, MBMS Client], repos: [rt-mbs-client]}
+      - {names: [MBSTF], repos: [rt-mbs-transport-function, rt-libflute]}
+      - {function: MBS Client, names: [MBS Client, MBSTF Client, MBSF Client, MBMS Client], repos: [rt-mbs-client, rt-libflute]}
       - {function: MBS-Aware Application, names: [MBS Application, MBS-Aware Application, Individual MBS Application], repos: [rt-mbs-application]}
       - {names: [MBS Application Provider], repos: [rt-mbs-application-provider]}
       - {function: Media Server and Packager, names: [Media Server, Media Origin, Origin Server, Packager, Content Packager, Content Server], repos: [rt-media-origin]}
@@ -74,10 +74,10 @@ boards:
     exercise: 'rt-mbms-examples for TV and radio services. A peer without a repository is a mock that you write; say in the pull request what each mock stands for.'
     functions:
       - {function: E-UTRAN (eNodeB), names: [E-UTRAN, Evolved Universal Terrestrial Radio Access Network, eNB], repos: [rt-mbms-tx, rt-mbms-tx-for-qrd-and-crd]}
-      - {function: BM-SC, names: [BM-SC, BMSC], repos: [rt-mbms-bmsc]}
+      - {function: BM-SC, names: [BM-SC, BMSC], repos: [rt-mbms-bmsc, rt-libflute]}
       - {function: MBMS-GW, names: [MBMS-GW, MBMS GW, MBMS Gateway], repos: [rt-mbms-gw]}
       - {function: UE (MBMS receiver), names: [UE, MBMS Receiver], repos: [rt-mbms-modem]}
-      - {function: MBMS Client, names: [MBMS Client, MBMS URL Handler, MBMS-URL Handler, MBMS Session Handling Function], repos: [rt-mbms-client]}
+      - {function: MBMS Client, names: [MBMS Client, MBMS URL Handler, MBMS-URL Handler, MBMS Session Handling Function], repos: [rt-mbms-client, rt-libflute]}
       - {function: MBMS-Aware Application, names: [MBMS Application, MBMS-Aware Application, MBMS Aware Application], repos: [rt-mbms-application]}
       - {names: [Content Provider], repos: [rt-mbms-application-provider]}
     features:
