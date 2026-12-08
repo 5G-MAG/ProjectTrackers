@@ -28,7 +28,7 @@ repos:
   open5gs: {role: 'Reference 5G core (AMF, SMF, UPF, NEF, PCF, and the MB-SMF and MB-UPF)', build: 'C, meson', tests: '`tests/`'}
   srsRAN_Project_mbs: {role: gNB with MBS, build: 'C++, CMake', private: true}
   srsRAN_4G_mbs: {role: UE with MBS, build: 'C++, CMake, CTest', private: true}
-  rt-5gc-service-consumers: {role: 'Libraries that connect the AF to the 5G core: a dependency of the AF; for 5GMS they bridge the PCF and BSF', build: see its README}
+  rt-5gc-service-consumers: {role: 'Libraries that connect the AF to the 5G core: a dependency of the AF; for 5GMS they bridge the PCF and BSF, and for 5G MBS they hold the MB-SMF client library of the MBS Function', build: see its README}
   rt-3gpp-swap: {role: 'SWAP reference implementation: a Node.js signalling server and a client library', build: see its README}
   rt-mbms-tx: {role: 'LTE-based 5G Broadcast transmitter (srsRAN-based eNodeB with FeMBMS); no M2 interface and no MCE', build: see its README}
   rt-mbms-tx-for-qrd-and-crd: {role: 'Transmitter for Qualcomm reference devices (legacy mixed cell); also the eNodeB of Emergency Alerts', build: see its README}
@@ -39,7 +39,7 @@ repos:
   rt-mbms-application: {role: 'Monitoring application; also the PWS client of Emergency Alerts', build: see its README}
   rt-mbms-application-provider: {role: 'Application provider: xMB-C client and SBc-AP origination', build: see its README}
   rt-mbms-examples: {role: Examples for 5G Broadcast, build: see its README}
-  rt-pws-cbc: {role: 'Cell Broadcast Centre: warnings in, SBc-AP towards the MME', build: see its README}
+  rt-pws-cbc: {role: 'Cell Broadcast Centre: warnings in, SBc-AP towards the MME; it connects to the transmitter rt-mbms-tx', build: see its README}
 
 # board slug -> functions. A group with `function:` is one function that the specifications name in several ways (the task cards use that name); a group without it lists functions that stand alone but share repositories. A function name is matched without case; every name that a card can show is listed here, or has no repository known.
 boards:
@@ -59,7 +59,7 @@ boards:
   mbs:
     exercise: 'rt-mbs-examples (its recipe: an Open5GS MB-SMF, an MBS-enhanced AMF and an srsRAN gNB, a mock media server and scripts). A peer that it does not cover is a mock that you write; say in the pull request what each mock stands for.'
     functions:
-      - {names: [MBSF, MBS Function, AF], repos: [rt-mbs-function]}
+      - {names: [MBSF, MBS Function, AF], repos: [rt-mbs-function, rt-5gc-service-consumers]}
       - {names: [MBSTF], repos: [rt-mbs-transport-function, rt-libflute]}
       - {function: MBS Client, names: [MBS Client, MBSTF Client, MBSF Client, MBMS Client], repos: [rt-mbs-client, rt-libflute]}
       - {function: MBS-Aware Application, names: [MBS Application, MBS-Aware Application, Individual MBS Application], repos: [rt-mbs-application]}
@@ -87,7 +87,7 @@ boards:
     functions:
       - {function: E-UTRAN (eNodeB), names: [E-UTRAN, Evolved Universal Terrestrial Radio Access Network, eNB], repos: [rt-mbms-tx, rt-mbms-tx-for-qrd-and-crd]}
       - {function: UE (MBMS receiver), names: [UE, MBMS Receiver], repos: [rt-mbms-modem]}
-      - {function: Cell Broadcast Centre (CBC), names: [CBC, PWS, Warning Notification Provider], repos: [rt-pws-cbc]}
+      - {function: Cell Broadcast Centre (CBC), names: [CBC, PWS, Warning Notification Provider], repos: [rt-pws-cbc, rt-mbms-tx]}
       - {function: MBMS-Aware Application, names: [MBMS Application, MBMS-Aware Application, MBMS Aware Application], repos: [rt-mbms-application]}
   rtc:
     exercise: 'No reference peer exists yet for RTC: the only repository is rt-3gpp-swap (the SWAP signalling server and client library). Exercise a flow against mocks that you write and say in the pull request what each mock stands for.'
