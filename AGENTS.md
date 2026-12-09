@@ -151,5 +151,6 @@ The verifier runs the tests itself. A report that only repeats what the author o
 - A task that goes into In progress gets a Strategy comment at that moment: how the code implements it, read from the code. Never copy it from the specification.
 - Cards are moved by the AI agents, by what the code shows. A card that someone parks stays in Backlog (there is no On hold column).
 - If an issue looks wrong (the specification says something else, or a case does not apply), comment with the clause and the reason and leave the Status. A person decides.
+- A task must hold at least one case that its function can work on. A card with only lead-ins, notes or informative lines, or only sentences that fall on another function, cannot be worked and should not exist. The audit says so in its report and leaves the Status; a person retires the card or moves its sentences to the right task. Nobody builds on it.
 - Write each status change as a comment, tools included: `Status: <from> to <to>. Why: <one line>. Evidence: <audit report, pull request, test names, commit>`.
 - Everything here is public. No secrets, no personal data, and no specification text beyond the quoted sentences.
