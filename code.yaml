@@ -17,7 +17,7 @@ repos:
   cmcd-toolkit: {role: 'CMCD Toolkit: tools to collect and analyse CMCD (Common Media Client Data) v2; a dependency of 5GMS', build: see its README}
   rt-cmmf-encoder: {role: 'CMMF Encoder (ETSI TS 103 973), a Go encoder; a dependency of 5GMS', build: Go, tests: '`go test ./...` on its development branch'}
   rt-cmmf-decoder: {role: 'CMMF Decoder (ETSI TS 103 973); the repository is empty', build: see its README}
-  ocudu: {role: 'OCUDU, the Linux Foundation open source 5G CU and DU; the RAN dependency of 5GMS and 5G MBS wherever a RAN is needed (the 5G MBS work is on 5mbs-development and feature/mbs-multicast)', build: 'C++, CMake', tests: "see its README (private repository)", private: true}
+  ocudu: {role: 'OCUDU, the Linux Foundation open source 5G CU and DU; the RAN dependency of 5GMS and 5G MBS wherever a RAN is needed (the 5G MBS work is on 5mbs-development and feature/mbs-multicast; the 5GMS QoS work is on feature/release-19-uplift: QoS monitoring, ECN congestion information and notification control of GBR QoS flows)', build: 'C++, CMake', tests: "see its README (private repository)", private: true}
   rt-mbs-function: {role: MBS Function (with the MBS Application Function), build: 'C++, meson', tests: "none runs today: the README names `meson test -C build regression` but no such suite is registered (both `test()` lines in `tests/meson.build` are commented out); the first card registers real tests in meson and documents the command"}
   rt-mbs-transport-function: {role: MBS Transport Function, build: 'C++, meson', tests: "`meson test -C build --suite rt-mbs-transport-function` (README); hand-written executables, no framework"}
   rt-libflute: {role: 'FLUTE library; a dependency of the MBS Transport Function and the MBS Client (5G MBS) and of the BM-SC and the MBMS Client (5G Broadcast)', build: 'C++, CMake', tests: "GoogleTest: `ctest --test-dir build/tests -R '^unit:' --output-on-failure` (CI)"}
@@ -44,7 +44,7 @@ repos:
 # board slug -> functions. A group with `function:` is one function that the specifications name in several ways (the task cards use that name); a group without it lists functions that stand alone but share repositories. A function name is matched without case; every name that a card can show is listed here, or has no repository known.
 boards:
   5gms:
-    exercise: 'rt-5gms-examples (its recipe says what it covers: a Docker set-up and an Express mock AF that serves M5 and M8 only). For M3 (AF to AS) the AS repository has a command-line M3 client in `tests/` (see the AS recipe). A peer that these do not cover is a mock that you write; say in the pull request what each mock stands for.'
+    exercise: 'rt-5gms-examples (its recipe says what it covers: a Docker set-up and an Express mock AF that serves M5 and M8 only). For M3 (AF to AS) the AS repository has a command-line M3 client in `tests/` (see the AS recipe). For the QoS paths of Dynamic policies (QoS monitoring, ECN congestion information, notification control of GBR QoS flows) the RAN is ocudu on feature/release-19-uplift (private repository: cite test names). A peer that these do not cover is a mock that you write; say in the pull request what each mock stands for.'
     functions:
       - {names: [AF, Media AF, Media Application Function], repos: [rt-5gms-application-function, rt-media-application-function]}
       - {names: [AS], repos: [rt-5gms-application-server]}
