@@ -7,7 +7,7 @@ description: Cross-check a task card of the 5G-MAG project boards that is ready:
 
 Rules: `AGENTS.md`, "Cross-check" and "The verification report" (it wins over this file). Dispatch and ground rules: the `card-audit` skill. Run the tools from `$TOOLS`.
 
-Do not start if you wrote the code of the card or its test audit, or if the card is not ready (`$PY $TOOLS/board_sync.py ready`): in Completed, Live tested (the test audit has a `Live run:` line and a `Live:` row judged), no Fails, no No test row. Unit tested alone is not ready.
+Do not start if you wrote the code of the card or its test audit, or if the card is not ready (`$PY $TOOLS/board_sync.py ready`): in Completed, Tested (no No test row, every Not testable row with its manual steps and result), no Fails, and Live above zero (the test audit has a `Live run:` line and a `Live:` row judged). Tested with Live 0 is not ready.
 
 1. Read the test audit comment in full: the commit, the build, every row, the exercise, the live run and its evidence folder, what was not run. Check that the commit is still the head of its branch. If not, the card goes back to the test audit.
 2. Repeat it: build at that commit and run the rows you choose. Always repeat the exercise and any row you cannot judge from the report, and every Not testable row that has manual steps. Run the named tests on the base and the head commit: each fails without the change and passes with it. A repeated row must give the result the test audit gave.
