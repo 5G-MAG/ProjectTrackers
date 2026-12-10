@@ -16,11 +16,11 @@ Run `<Standards2Deployments checkout>/baseline/5gmag/audit_setup.sh`. It makes t
 | Step | Skill | Agent (separate context) | Report on the card | Moves the card |
 | --- | --- | --- | --- | --- |
 | 1 Read audit | `read-audit` | `read-auditor`, then `second-reader` on the Implemented and Differs rows | `Audit of #N` | the column, by where the code is |
-| 2 Test audit | `test-audit` | `test-auditor` | `Test audit of #N` | Bugs when a case fails; else nothing |
+| 2 Test audit | `test-audit` | `test-auditor` | `Test audit of #N` | Bugs when a case fails; else nothing (the Audit field becomes Unit tested or Live tested) |
 | 3 Ready list | this skill | none (a command) | none | nothing |
 | 4 Cross-check | `cross-check` | `cross-checker` (never the agent or person who wrote the code or the test audit) | `Verification of #N` | Supported |
 
-A card goes through 1, 2 and 4 in that order. Steps 1 and 2 may be run for a column at a time; step 4 only on a ready card, and only a card in Completed (on `main`) is ever ready: In review is on `development` and waits until it reaches `main`.
+A card goes through 1, 2 and 4 in that order. Steps 1 and 2 may be run for a column at a time; step 4 only on a ready card, and only a card in Completed (on `main`) that is Live tested is ever ready (Unit tested alone is not: it needs a live run on the rig first): In review is on `development` and waits until it reaches `main`.
 
 ## Order: right to left
 
@@ -41,7 +41,7 @@ The twelve rules of `AGENTS.md`, "Mandatory rules", apply to every step, and too
 ## Ground rules
 
 - A tool finds, checks and renders. It judges nothing. The verdicts are the agent's, from the code, the clause at the pinned version, and what it ran.
-- Every decision of the board owner goes into `AGENTS.md` the same day; read it before each session, it wins over memory. The Audit field of the board (Not audited, Read, Tested, Cross-checked) follows the posted comments; only a person sets Cross-checked.
+- Every decision of the board owner goes into `AGENTS.md` the same day; read it before each session, it wins over memory. The Audit field of the board (Not audited, Read, Unit tested, Live tested, Cross-checked) follows the posted comments; only a person sets Cross-checked.
 - Nothing is posted and no card moves without the person's go. Never set Supported except by the cross-check, and never by a tool.
 - The author of the code, of the test audit and of the cross-check are three different agents or people.
 - Everything posted is public: no secrets, no personal data, no specification text beyond the quoted sentences. Findings that must stay internal do not go on a card.
@@ -50,4 +50,4 @@ The twelve rules of `AGENTS.md`, "Mandatory rules", apply to every step, and too
 
 ## Step 3: ready list
 
-`$PY $TOOLS/board_sync.py ready` lists the cards in Completed whose newest test audit has no Fails and no No test row and names a commit (ready); the cards whose test audit failed or has gaps (not ready); the cards tested clean but not in Completed (waiting for `main`); and the cards whose audit is out of date (the code moved). Report the lists as they come. Hand ready cards to the person for a cross-checker who did not write the code or the test audit.
+`$PY $TOOLS/board_sync.py ready` lists the cards in Completed that are Live tested and whose newest test audit has no Fails and no No test row and names a commit (ready); the cards whose test audit failed or has gaps (not ready); the cards Unit tested only (they need a live run on the rig); the cards Live tested clean but not in Completed (waiting for `main`); and the cards whose audit is out of date (the code moved). Report the lists as they come. Hand ready cards to the person for a cross-checker who did not write the code or the test audit.
