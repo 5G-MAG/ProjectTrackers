@@ -53,3 +53,5 @@ The twelve rules of `AGENTS.md`, "Mandatory rules", apply to every step, and too
 `$PY $TOOLS/board_sync.py ready` lists the cards in Completed that are Tested with Live above zero and whose newest test audit has no Fails and no No test row and names a commit (ready); the cards whose test audit failed or has gaps (not ready); the cards Tested with Live 0 (waiting for a live run on the rig); the cards Tested with a live run, clean, but not in Completed (waiting for `main`); and the cards whose audit is out of date (the code moved). Report the lists as they come. Hand ready cards to the person for a cross-checker who did not write the code or the test audit.
 
 After an audit is posted and applied, run `$PY $TOOLS/board_sync.py pending --issue N --apply`: it writes the Next field and the pending block of the card, so the card says what is left to do.
+
+The person names the mode: a read audit (step 1 only), a unit audit (step 2, layer 1: `Live run: none`) or a live audit (step 2, layer 2 on the rig). Run only the mode asked for; see "The three audit modes" in AGENTS.md.
