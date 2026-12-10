@@ -73,13 +73,14 @@ Status says where a card is; the **Audit** field says how far it has been audite
 | --- | --- | --- |
 | Not audited | no `Audit of #` comment on the card | the default; a feature card stays here |
 | Read | an `Audit of #` comment is on the card, whoever wrote it and whenever; the code was read | `board_sync.py audit` |
-| Unit tested | layer 1: the newest `Test audit of #` comment has at least one Passes or Fails row from a build and test run (or a throwaway harness) in a clean clone, and no row says it was run live | `board_sync.py audit` |
-| Live tested | layer 2: the newest `Test audit of #` comment has a line `Live run: <run id>` (the id of the run of `rig/rig_exercise.sh`, with its evidence folder), and at least one row whose "Test or exercise" cell starts with `Live:` judged Passes or Fails from that run | `board_sync.py audit` |
+| Partly tested | the newest `Test audit of #` comment judged some cases Passes or Fails (by a test run, a harness or the rig) and others are No test: only part of the card was tested | `board_sync.py audit` |
+| Unit tested | layer 1: the newest Test audit has no No test row (a Not testable row has its manual steps), at least one row was judged by a build and test run (or a throwaway harness) in a clean clone, and none was judged live | `board_sync.py audit` |
+| Live tested | layer 2: the newest Test audit has no No test row, a line `Live run: <run id>` (the id of the run of `rig/rig_exercise.sh`, with its evidence folder) and at least one row whose "Test or exercise" cell starts with `Live:` judged Passes or Fails from that run | `board_sync.py audit` |
 | Cross-checked | someone other than the author of the test audit confirmed it from the evidence | a person only; no tool sets or takes it back |
 
 - The value follows the posted comments, never the other way round: nothing is set until the comment is on the card. A Test audit in which nothing ran (every row No test or Not testable) leaves the card Read, never Unit tested or Live tested. The value follows the posted comments also downwards: a card marked Live tested is taken back to Unit tested when its newest Test audit has no Live run, and to Read when it shows that nothing ran. Unit tested alone does not make a card ready to cross-check: it needs a live run on the rig first.
 - An audit written under older rules still counts as Read (the code was checked), and the audit it was written under stays readable on the card. It is not a Test audit and it does not make a card ready to cross-check.
-- Labels stay as the record on the issue: `audit:read`, `audit:unit-tested` and `audit:live-tested` (added with the field; the old `audit:tested` is retired) and `needs-person` (the audit found something only a person can decide: a card to retire, move or reclassify). The field is what the board shows; the labels are for filtering the issue list.
+- Labels stay as the record on the issue: `audit:read`, `audit:partly-tested`, `audit:unit-tested` and `audit:live-tested` (added with the field; the old `audit:tested` is retired) and `needs-person` (the audit found something only a person can decide: a card to retire, move or reclassify). The field is what the board shows; the labels are for filtering the issue list.
 - Supported is set by a person after the cross-check, and only for a card in Completed that is Live tested. Cross-checked is set only by a person.
 
 ## Read audit (a Backlog card with no audit comment)
