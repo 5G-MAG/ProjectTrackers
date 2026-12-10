@@ -82,6 +82,22 @@ Status says where a card is; the **Audit** field says how far it has been audite
 - Labels stay as the record on the issue: `audit:read`, `audit:tested` (Tested means every case is judged; the layer is in Live and Unit) and `needs-person` (the audit found something only a person can decide: a card to retire, move or reclassify). The labels `audit:partly-tested`, `audit:unit-tested` and `audit:live-tested` are retired. The field is what the board shows; the labels are for filtering the issue list.
 - Supported is set by a person after the cross-check, and only for a card in Completed that is Tested with Live above zero. Cross-checked is set only by a person.
 
+## What is pending on a card (the Next field)
+
+Every card says what is pending, so that whoever takes it (a person or an agent) needs no other file. The board has a single-select field **Next**, and the card description has a block between `<!-- pending -->` and `<!-- /pending -->` (put before the Tested line and the Strategy, kept by `file_issues.py` when it rewrites the card). `board_sync.py pending` writes both from the newest read audit and the newest test audit under the current rules (a dry run unless `--apply`); it is run after every audit is posted.
+
+| Next | When | What the block lists |
+| --- | --- | --- |
+| Audit | the card has no read audit under the current rules | nothing to list: read the code first |
+| Fix | the read audit judged a case Differs | the case ids: the code contradicts the clause |
+| Implement | a case is Absent or only Partly implemented | the case ids |
+| Decide | the card is a Specification issue, or a case is Specification inconsistent or Unsettled | the case ids: the specification contradicts itself, or code and text cannot settle it |
+| Test | implemented cases were not judged by a test audit, or the newest test audit has No test rows, or every case is judged but none live | the case ids still to judge; a live run when only the live run is missing |
+| Cross-check | the card is Tested with a Live count above zero and nobody has cross-checked it | nothing more to do for the agent: a person confirms the evidence |
+| Done | a person marked it Cross-checked | |
+
+The order is the order of the table: the first step that applies is the Next. A case that is to be fixed or implemented is not also listed to test. The block lists the first twelve case ids and the number of the others; the audit comments hold them all. Bugs are recorded per card, here in ProjectTrackers, as cases judged Differs or Fails: no issue is opened in a code repository.
+
 ## Read audit (a Backlog card with no audit comment)
 
 The read audit is the code review. The board owner runs it regularly. A regular run reads the code again for every task that is not yet Supported, and moves the task with the code. It reads and runs nothing: whether the code works is the [test audit](#test-audit-a-card-with-code-in-a-branch).
