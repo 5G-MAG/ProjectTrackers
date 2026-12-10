@@ -29,6 +29,18 @@ The read audit goes first: it says where the code is, and the test audit runs on
 
 What a mark says must match what was verified, so the word "tested" alone names a layer of nothing: **Tested** means every case is judged (Passes, Fails or Not testable with its manual steps), and the layer is in the two number fields **Live** (layer 2, the real flow on the Rel-19 rig with live signal) and **Unit** (layer 1, the unit tests and harnesses in a clean clone). A mark must not claim more than was verified.
 
+## The three audit modes
+
+The person says which audit to run, and only that one is run. A read audit needs no rig and no build, so it is the one that classifies a whole board.
+
+| The person says | What runs | What it needs | What it writes |
+| --- | --- | --- | --- |
+| a read audit | the read audit: code read in the branches of the column, a second reader on Implemented and Differs rows | the repositories, nothing else | the `Audit of #` comment, the Status, the Next field and the pending block |
+| a unit audit | layer 1 of the test audit: build and tests (or throwaway harnesses) in a clean clone at the pinned commit, `Live run: none` | the repositories and their build tools, a current read audit | the `Test audit of #` comment, the Unit count, Tested when no case is left |
+| a live audit | layer 2 of the test audit: the real flow on the Rel-19 rig through the runner, with the phone | the rig, a current read audit, the quiet host | the `Test audit of #` comment with `Live run:` and `Live:` rows, the Live count |
+
+A test audit follows a read audit under the current rules (rule 1). Nothing is run on the rig for a read or unit audit.
+
 ## Mandatory rules
 
 These rules are not advice. Each one is enforced by a tool or a hook where code can enforce it, and the last column says by what. A rule marked instruction cannot be checked by code: whoever runs the audit follows it, and the person who asked for the audit checks it in the report.
