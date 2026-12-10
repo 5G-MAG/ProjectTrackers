@@ -22,10 +22,12 @@ A task is audited twice and cross-checked once. Each step posts its own report o
 | Step | What it does | Report | Moves the card |
 | --- | --- | --- | --- |
 | Read audit | Code review: reads the code in the branches the column claims and judges every case against the clause | `Audit of #N` | Backlog, In progress, In review, Completed or Bugs, by where the code is |
-| Test audit | Real testing: builds the code, runs the tests that name each case id, exercises the real flow against peers or mocks | `Test audit of #N` | Bugs when a case fails on `main` or `development`; otherwise nothing moves and the card is ready to cross-check |
+| Test audit | Real testing: builds the code, runs the tests that name each case id, exercises the real flow against peers or mocks | `Test audit of #N` | Bugs when a case fails on `main` or `development`; otherwise nothing moves; a card that is Live tested and clean is ready to cross-check |
 | Cross-check | Someone other than the author of the code and of the test audit works from the evidence the test audit posted, repeats what they choose, and decides | `Verification of #N` | Supported (the issue is closed), or back through the audits |
 
 The read audit goes first: it says where the code is, and the test audit runs on that branch. Reading is not testing. The read audit shows where the code is; the test audit shows that it works; only the cross-check makes a card Supported, and a tool never does.
+
+What a mark says must match what was verified, so the word "tested" alone names nothing: **Unit tested** is layer 1 (the unit tests and harnesses in a clean clone), **Live tested** is layer 2 (the real flow on the Rel-19 rig with live signal). A mark must not claim more than was verified.
 
 ## Mandatory rules
 
@@ -33,10 +35,10 @@ These rules are not advice. Each one is enforced by a tool or a hook where code 
 
 | # | Rule | Enforced by |
 | --- | --- | --- |
-| 1 | **Order.** Read audit, then the second read, then the person's go, then post and move. A test audit only for a card with a current read audit. A cross-check only for a ready card in Completed. | `code_audit.py` and `board_sync.py` check every report; `board_sync.py ready` lists only Completed cards; a tool never sets Supported |
+| 1 | **Order.** Read audit, then the second read, then the person's go, then post and move. A test audit only for a card with a current read audit. A cross-check only for a ready card in Completed (Live tested, no Fails, no No test). | `code_audit.py` and `board_sync.py` check every report; `board_sync.py ready` lists only Completed cards; a tool never sets Supported |
 | 2 | **Pin, and the branch follows the column.** A card is tested on the branch of its column: Completed on `main` (`master` for the old Application Provider), In review on `development`, In progress on the branch that holds the code (named in the read audit), Bugs on the branch where the case differed; Backlog has nothing to run. Every report names `repository@commit (branch)`. | `code_audit.py testplan` pins the branch and commit by the column; the report checks of both tools |
 | 3 | **Judge what ran.** A case that was not run is not Passes. A verdict compares the case text with an observation, never with memory. | `code_audit.py testreport` (command, result and evidence per row); the rig runner (`finish` needs the case table) |
-| 4 | **Two layers of test.** Layer 1 builds and runs the tests in a clean clone at the pinned commit. Layer 2 exercises the real flow on the rig, with video on the phone. A case that needs layer 2 and was not exercised is No test or Not testable, with the reason. | `testreport` (verdicts); instruction (which layer a case needs) |
+| 4 | **Two layers of test.** Layer 1 builds and runs the tests in a clean clone at the pinned commit. Layer 2 exercises the real flow on the rig, with video on the phone. A case that needs layer 2 and was not exercised is No test or Not testable, with the reason. Layer 1 alone makes a card Unit tested; only a run of the rig (`Live run:` and `Live:` rows) makes it Live tested. | `testreport` (verdicts); instruction (which layer a case needs) |
 | 5 | **The rig only through the runner.** The device, the radio and the stack of a system are touched only through `baseline/5gmag/rig/rig_exercise.sh`: begin, gate, clean, play, capture, finish, in that order. No ad hoc command that touches the rig (the commands are the `deny` rules of the system, `rig/systems/<name>.yaml`). To put what a column requires on the rig, the runner has its own steps (`deploy-build`, `deploy-install`, `deploy-stack`, and `deploy-restore`, `deploy-stack-restore` to undo them). | the hook `rig-gate.py` denies every other command, and every script that holds one; the runner refuses a step out of order |
 | 6 | **Gate before the radio.** Quiet host (no builds, tests, headless browsers or agents), RF failures below 200 per second, phone attached, stack ready, no Dynamic Policy left over. | the runner (`gate`, `clean`) |
 | 7 | **Evidence.** A manifest of what runs (the commit of every binary), the screen recording, the logs, the case table. Every file is listed with its size and hash; a file over 5 MB stays out of git. | the runner (`begin`, `play`, `capture`, `finish`) |
@@ -58,26 +60,27 @@ The two hooks are registered in `.claude/settings.json` of this repository, so t
 | Bugs | Implemented, but wrongly (a case Differs). It wins over the other columns: the report lists the other cases too | the read audit (a case Differs) or the test audit (a case Fails), also when the cross-check finds a case that does not hold | In progress |
 | Specification issue | Found while reading the specifications: a clause contradicts itself or another clause, or cannot be built as written. Say which clause and why. It has nothing to do with the code | the reading of the specifications | a person only (the defect is taken to the specification body, or the card is moved on with a note) |
 | In review | Landed in `development`, not yet on `main`: ready to be reviewed and tested | the audit | Completed when it reaches `main`, or back to In progress |
-| Completed | Landed in `main`, and the read audit has confirmed it. The read audit never moves a card further: only testing does | the read audit | Supported once the test audit shows it works and the cross-check agrees, or back to In progress, Bugs or Backlog |
-| Supported | Verified by testing and exercising the functionality: it all works as the specification says, with a passing test that names each case, shown by the test audit and cross-checked by someone other than the author. Reading the code is not enough. The issue is closed | the cross-check, from the cards in Completed (on `main`) whose test audit shows every case passing | none |
+| Completed | Landed in `main`, and the read audit has confirmed it. The read audit never moves a card further: only testing does | the read audit | Supported once it is Live tested (the test audit shows it works on the rig) and the cross-check agrees, or back to In progress, Bugs or Backlog |
+| Supported | Verified by testing and exercising the functionality: it all works as the specification says, with a passing test that names each case, shown by the test audit and cross-checked by someone other than the author. Reading the code is not enough. The issue is closed | the cross-check, from the cards in Completed (on `main`) that are Live tested and whose test audit shows every case passing | none |
 
 How the read audit sets the Status of a task, reading `main`, `development` and every other branch of the repositories: any case Differs on `main` or `development`, Bugs; else only cases the readers could not settle, In progress (checked by hand, card by card); else every case Absent in every branch, Backlog; else any case Absent or Partly implemented, or implemented only in a branch other than `main` or `development`, In progress; else any case implemented on `development` and not on `main`, In review; else every case Implemented on `main`, Completed. The test audit adds one move: any case Fails on `main` or `development`, Bugs. Supported is set by the cross-check (see Cross-check).
 
 ## The Audit field and the labels
 
-Status says where a card is; the **Audit** field says how far it has been audited. It is a single-select field of the board with four values, and it is shown on the cards of the Kanban view (View, Fields, Audit; the API cannot set that, a person does it once).
+Status says where a card is; the **Audit** field says how far it has been audited. It is a single-select field of the board with five values, and it is shown on the cards of the Kanban view (View, Fields, Audit; the API cannot set that, a person does it once).
 
 | Value | Means | Set by |
 | --- | --- | --- |
 | Not audited | no `Audit of #` comment on the card | the default; a feature card stays here |
 | Read | an `Audit of #` comment is on the card, whoever wrote it and whenever; the code was read | `board_sync.py audit` |
-| Tested | the newest `Test audit of #` comment has at least one Passes or Fails row: something ran and was observed | `board_sync.py audit` |
+| Unit tested | layer 1: the newest `Test audit of #` comment has at least one Passes or Fails row from a build and test run (or a throwaway harness) in a clean clone, and no row says it was run live | `board_sync.py audit` |
+| Live tested | layer 2: the newest `Test audit of #` comment has a line `Live run: <run id>` (the id of the run of `rig/rig_exercise.sh`, with its evidence folder), and at least one row whose "Test or exercise" cell starts with `Live:` judged Passes or Fails from that run | `board_sync.py audit` |
 | Cross-checked | someone other than the author of the test audit confirmed it from the evidence | a person only; no tool sets or takes it back |
 
-- The value follows the posted comments, never the other way round: nothing is set until the comment is on the card. A Test audit in which nothing ran (every row No test or Not testable) leaves the card Read, never Tested; a card already marked Tested is taken back to Read when its newest Test audit shows that nothing ran.
+- The value follows the posted comments, never the other way round: nothing is set until the comment is on the card. A Test audit in which nothing ran (every row No test or Not testable) leaves the card Read, never Unit tested or Live tested. The value follows the posted comments also downwards: a card marked Live tested is taken back to Unit tested when its newest Test audit has no Live run, and to Read when it shows that nothing ran. Unit tested alone does not make a card ready to cross-check: it needs a live run on the rig first.
 - An audit written under older rules still counts as Read (the code was checked), and the audit it was written under stays readable on the card. It is not a Test audit and it does not make a card ready to cross-check.
-- Labels stay as the record on the issue: `audit:read`, `audit:tested` (both added with the field) and `needs-person` (the audit found something only a person can decide: a card to retire, move or reclassify). The field is what the board shows; the labels are for filtering the issue list.
-- Supported is set by a person after the cross-check, and only for a card in Completed.
+- Labels stay as the record on the issue: `audit:read`, `audit:unit-tested` and `audit:live-tested` (added with the field; the old `audit:tested` is retired) and `needs-person` (the audit found something only a person can decide: a card to retire, move or reclassify). The field is what the board shows; the labels are for filtering the issue list.
+- Supported is set by a person after the cross-check, and only for a card in Completed that is Live tested. Cross-checked is set only by a person.
 
 ## Read audit (a Backlog card with no audit comment)
 
@@ -166,17 +169,20 @@ Code: <repository>@<commit> (<branch>), tested on <date>. Build: <command, resul
 
 | Case id | Verdict | Test or exercise | Command and result | Evidence |
 | --- | --- | --- | --- | --- |
-| <id> | Passes / Fails / No test / Not testable | <test name that carries the case id, or the exercise step> | <command>: <result> | <log or capture link, or path:line> |
+| <id> | Passes / Fails / No test / Not testable | <test name that carries the case id, or the exercise step; a row judged from the rig run starts with `Live: <step>`> | <command>: <result> | <log or capture link, or path:line> |
 
 Exercise: <the flow run against peers or mocks, the messages exchanged, where the log is; or: none, and why>
+Live run: <run id of the rig run, or none>
 Not run: <cases not run and why (radio, device, person), with the manual steps and their result; or: none>
 
 Decision: <Bugs | none>. Why: <one line>.
 ````
 
+A report of layer 1 only says `Live run: none` and says in Exercise why the rig was not used. A row judged from the rig run writes `Live: <step>` at the start of its "Test or exercise" cell; only such a row counts toward Live tested.
+
 Evidence is public: a log or capture where others can open it (the pull request, a file in a repository), or the command and its result in the row. A private repository is treated as public: cite its files and lines the same way. No secrets and no personal data in a log.
 
-A card is **ready to cross-check** when it is in Completed and its newest test audit names a commit that is still the head of its branch, has no Fails and no No test row, and every Not testable row has its manual steps and their result. A test audit holds for that commit only: when the code moves, test again. `board_sync.py ready` lists the cards that are ready.
+A card is **ready to cross-check** when it is in Completed, is Live tested (its newest test audit has a `Live run:` line and a `Live:` row judged), and that test audit names a commit that is still the head of its branch, has no Fails and no No test row, and every Not testable row has its manual steps and their result. A test audit holds for that commit only: when the code moves, test again. Unit tested alone is never ready: it needs a live run on the rig first. `board_sync.py ready` lists the cards that are ready.
 
 ## Cases that do not ask for behaviour
 
@@ -219,7 +225,7 @@ Several people run agents on the same board, so a claim says whose it is. Assign
 
 ## Cross-check (Completed)
 
-Only testing and exercising the functionality make a card Supported; reading the code, as the read audit does, is not enough. The cross-check takes the cards in Completed that are ready to cross-check (see [The test audit report](#the-test-audit-report)) and starts from the evidence the test audit posted. `main` is what is Completed; `development` is what is In review. A card in In review is not cross-checked: it can be test-audited early to find bugs (a Fails sends it to Bugs), and it is tested again when it reaches `main`. Someone other than the author of the code and of the test audit does it; where possible an agent run by a different person.
+Only testing and exercising the functionality make a card Supported; reading the code, as the read audit does, is not enough. The cross-check takes the cards in Completed that are Live tested and ready to cross-check (see [The test audit report](#the-test-audit-report)) and starts from the evidence the test audit posted. `main` is what is Completed; `development` is what is In review. A card in In review is not cross-checked: it can be test-audited early to find bugs (a Fails sends it to Bugs), and it is tested again when it reaches `main`. Someone other than the author of the code and of the test audit does it; where possible an agent run by a different person.
 
 1. Read the test audit: the commit, the build, every row, the exercise and what was not run. Check that the commit is still the head of its branch; if not, the test audit is out of date and the card goes back to it.
 2. Repeat it. Build at that commit and run the commands of the rows you choose; run at least every row that carries the weight of the card (the exercise of the flow, and any row whose evidence you cannot judge from the report). A row you repeat must give the result the test audit gave. Repeat every Not testable row that has manual steps.
