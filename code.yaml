@@ -3,18 +3,18 @@
 # MBS). No repository was read to write it. A function that is not listed has no repository known on that board.
 
 repos:
-  rt-5gms-application-function: {role: 5GMS Application Function, build: 'C, meson', tests: "ABTS tests in `tests/msaf/`, built as `test-msaf` and registered in meson only when the open5gs subproject builds tests; the recipe found no documented command to run them and CI runs no unit tests; the first card documents the command it used"}
-  rt-media-application-function: {role: 'Media Application Function (Release 19; the successor of rt-5gms-application-function, private)', build: 'C, meson', tests: "see the repository's tests/ folder (private repository: a card names the test, not a link)", private: true}
-  rt-5gms-application-server: {role: 5GMS Application Server, build: 'Python, pyproject', tests: "none: no unit-test framework (the recipe says so); `tests/` is a manual M3 client that drives a running AS. The first card adds the first automated test (for Python, pytest) and documents the command"}
-  rt-5gms-media-session-handler: {role: Android Media Session Handler, build: 'Kotlin, Gradle', tests: "JUnit 4; the only unit test is a placeholder; no documented command to run one (the recipe); the first card replaces it with real tests and documents the command"}
-  rt-5gms-media-stream-handler: {role: Android Media Stream Handler (player side), build: 'Kotlin, Gradle', tests: "JUnit 4 with MockK and Robolectric in `app/src/test/`; see the recipe for what runs"}
-  rt-5gms-common-android-library: {role: Shared Android library, build: 'Kotlin, Gradle', tests: "JUnit 4, 10 plain JVM tests in `app/src/test/`; no documented command to run them (the recipe)"}
-  rt-5gms-application: {role: 5GMS-aware Android application, build: 'Kotlin, Gradle', tests: "JUnit 4: `./gradlew test` from `fivegmag_5GMSdAwareApplication/` (the recipe)"}
-  rt-5gms-application-provider: {role: 5GMS Application Provider, build: 'Python, Docker', tests: "no unit tests; one pytest integration test in `management-ui/tests/` that needs a running UI and AF"}
-  rt-media-application-provider: {role: 'Media Application Provider (Release 19; the successor of rt-5gms-application-provider, private)', build: 'Python, Docker', tests: "see the repository's python/ and management-ui/ folders (private repository)", private: true}
+  rt-5gms-application-function: {role: 5GMS Application Function, build: 'C, meson', tests: "ABTS tests in `tests/msaf/`, built as `test-msaf` and registered in meson only when the open5gs subproject builds tests; the recipe found no documented command to run them and CI runs no unit tests; the first card documents the command it used", deploy: {kind: external, target: host, order: 6}}
+  rt-media-application-function: {role: 'Media Application Function (Release 19; the successor of rt-5gms-application-function, private)', build: 'C, meson', tests: "see the repository's tests/ folder (private repository: a card names the test, not a link)", private: true, main: none}
+  rt-5gms-application-server: {role: 5GMS Application Server, build: 'Python, pyproject', tests: "none: no unit-test framework (the recipe says so); `tests/` is a manual M3 client that drives a running AS. The first card adds the first automated test (for Python, pytest) and documents the command", deploy: {kind: python-venv, target: host, order: 5, submodules: true, entry: 5gms-application-server, import_check: rt_5gms_as.app, remedies: [{missing: pkg_resources, pip: 'setuptools<81', why: 'the Application Server imports pkg_resources (setuptools), which its install does not declare'}]}}
+  rt-5gms-media-session-handler: {role: Android Media Session Handler, build: 'Kotlin, Gradle', tests: "JUnit 4; the only unit test is a placeholder; no documented command to run one (the recipe); the first card replaces it with real tests and documents the command", deploy: {kind: gradle-app, target: device, order: 4}}
+  rt-5gms-media-stream-handler: {role: Android Media Stream Handler (player side), build: 'Kotlin, Gradle', tests: "JUnit 4 with MockK and Robolectric in `app/src/test/`; see the recipe for what runs", deploy: {kind: gradle-lib, target: device, order: 2}}
+  rt-5gms-common-android-library: {role: Shared Android library, build: 'Kotlin, Gradle', tests: "JUnit 4, 10 plain JVM tests in `app/src/test/`; no documented command to run them (the recipe)", deploy: {kind: gradle-lib, target: device, order: 1}}
+  rt-5gms-application: {role: 5GMS-aware Android application, build: 'Kotlin, Gradle', tests: "JUnit 4: `./gradlew test` from `fivegmag_5GMSdAwareApplication/` (the recipe)", deploy: {kind: gradle-app, target: device, order: 3, subdir: fivegmag_5GMSdAwareApplication}}
+  rt-5gms-application-provider: {role: 5GMS Application Provider, build: 'Python, Docker', tests: "no unit tests; one pytest integration test in `management-ui/tests/` that needs a running UI and AF", main: master}
+  rt-media-application-provider: {role: 'Media Application Provider (Release 19; the successor of rt-5gms-application-provider, private)', build: 'Python, Docker', tests: "see the repository's python/ and management-ui/ folders (private repository)", private: true, main: none}
   rt-media-origin: {role: Media Origin Server and Packager (private), build: 'JavaScript/TypeScript web application', tests: "see its README (private repository)", private: true}
   rt-5gms-examples: {role: Docker set-up and an Express mock AF, build: 'JavaScript, Docker', tests: "none; the examples are exercise runs"}
-  cmcd-toolkit: {role: 'CMCD Toolkit: tools to collect and analyse CMCD (Common Media Client Data) v2; a dependency of 5GMS', build: see its README}
+  cmcd-toolkit: {role: 'CMCD Toolkit: tools to collect and analyse CMCD (Common Media Client Data) v2; a dependency of 5GMS', build: see its README, development: none}
   rt-cmmf-encoder: {role: 'CMMF Encoder (ETSI TS 103 973), a Go encoder; a dependency of 5GMS', build: Go, tests: '`go test ./...` on its development branch'}
   rt-cmmf-decoder: {role: 'CMMF Decoder (ETSI TS 103 973); the repository is empty', build: see its README}
   ocudu: {role: 'OCUDU, the Linux Foundation open source 5G CU and DU; the RAN dependency of 5GMS and 5G MBS wherever a RAN is needed (the 5G MBS work is on 5mbs-development and feature/mbs-multicast; the 5GMS QoS work is on feature/release-19-uplift: QoS monitoring, ECN congestion information and notification control of GBR QoS flows)', build: 'C++, CMake', tests: "see its README (private repository)", private: true}
@@ -25,37 +25,55 @@ repos:
   rt-mbs-client: {role: MBS client, private: true}
   rt-mbs-application: {role: MBS-aware application, private: true}
   rt-mbs-application-provider: {role: MBS Application Provider, private: true}
-  open5gs: {role: 'Reference 5G core (AMF, SMF, UPF, NEF, PCF, and the MB-SMF and MB-UPF)', build: 'C, meson', tests: '`tests/`'}
+  open5gs: {role: 'Reference 5G core (AMF, SMF, UPF, NEF, PCF, and the MB-SMF and MB-UPF)', build: 'C, meson', tests: '`tests/`', development: feature/release-19-uplift}
   srsRAN_Project_mbs: {role: gNB with MBS, build: 'C++, CMake', private: true}
-  srsRAN_4G_mbs: {role: UE with MBS, build: 'C++, CMake, CTest', private: true}
+  srsRAN_4G_mbs: {role: UE with MBS, build: 'C++, CMake, CTest', private: true, main: 5mbs, development: 5mbs-development}
   rt-5gc-service-consumers: {role: 'Libraries that connect the AF to the 5G core: a dependency of the AF; for 5GMS they bridge the PCF and BSF, and for 5G MBS they hold the MB-SMF client library of the MBS Function', build: see its README}
-  rt-3gpp-swap: {role: 'SWAP reference implementation: a Node.js signalling server and a client library', build: see its README}
+  rt-data-collection-application-function: {role: 'Generic 3GPP Data Collection AF (DCAF); on the 5GMS board only the part linked to 5GMS counts', build: see its README}
+  rt-3gpp-swap: {role: 'SWAP reference implementation: a Node.js signalling server and a client library', build: see its README, private: true}
   rt-mbms-tx: {role: 'LTE-based 5G Broadcast transmitter (srsRAN-based eNodeB with FeMBMS); no M2 interface and no MCE', build: see its README}
   rt-mbms-tx-for-qrd-and-crd: {role: 'Transmitter for Qualcomm reference devices (legacy mixed cell); also the eNodeB of Emergency Alerts', build: see its README}
-  rt-mbms-gw: {role: 'MBMS gateway (Sm sender, M1-U)', build: see its README}
-  rt-mbms-bmsc: {role: BM-SC (no SGmb interface), build: see its README}
+  rt-mbms-gw: {role: 'MBMS gateway (Sm sender, M1-U)', build: see its README, private: true}
+  rt-mbms-bmsc: {role: BM-SC (no SGmb interface), build: see its README, private: true}
   rt-mbms-modem: {role: 'Receiver modem: I/Q samples to multicast IP packets', build: see its README}
-  rt-mbms-client: {role: 'MBMS client: FLUTE reassembly, service announcement, HTTP', build: see its README}
-  rt-mbms-application: {role: 'Monitoring application; also the PWS client of Emergency Alerts', build: see its README}
-  rt-mbms-application-provider: {role: 'Application provider: xMB-C client and SBc-AP origination', build: see its README}
+  rt-mbms-client: {role: 'MBMS client: FLUTE reassembly, service announcement, HTTP', build: see its README, private: true}
+  rt-mbms-application: {role: 'Monitoring application; also the PWS client of Emergency Alerts', build: see its README, private: true}
+  rt-mbms-application-provider: {role: 'Application provider: xMB-C client and SBc-AP origination', build: see its README, private: true}
   rt-mbms-examples: {role: Examples for 5G Broadcast, build: see its README}
-  rt-pws-cbc: {role: 'Cell Broadcast Centre: warnings in, SBc-AP towards the MME; it connects to the transmitter rt-mbms-tx', build: see its README}
+  rt-pws-cbc: {role: 'Cell Broadcast Centre: warnings in, SBc-AP towards the MME; it connects to the transmitter rt-mbms-tx', build: see its README, private: true}
 
 # board slug -> functions. A group with `function:` is one function that the specifications name in several ways (the task cards use that name); a group without it lists functions that stand alone but share repositories. A function name is matched without case; every name that a card can show is listed here, or has no repository known.
 boards:
   5gms:
     exercise: 'rt-5gms-examples (its recipe says what it covers: a Docker set-up and an Express mock AF that serves M5 and M8 only). For M3 (AF to AS) the AS repository has a command-line M3 client in `tests/` (see the AS recipe). For the QoS paths of Dynamic policies (QoS monitoring, ECN congestion information, notification control of GBR QoS flows) the RAN is ocudu on feature/release-19-uplift (private repository: cite test names). A peer that these do not cover is a mock that you write; say in the pull request what each mock stands for.'
     functions:
-      - {names: [AF, Media AF, Media Application Function], repos: [rt-5gms-application-function, rt-media-application-function]}
-      - {names: [AS], repos: [rt-5gms-application-server]}
+      - {names: [AF, Media AF, Media Application Function, Application Function], repos: [rt-5gms-application-function, rt-media-application-function]}
+      - {names: [AS, Application Server], repos: [rt-5gms-application-server]}
       - {function: Media Session Handler, names: [Media Session Handler, MSH], repos: [rt-5gms-media-session-handler, rt-5gms-common-android-library]}
-      - {function: Media Stream Handler, names: [Media Stream Handler, Media Player, Media Streamer, 5GMSd Client, 5GMSu Client, 5GMS Client, Media Client, Media Access Client, Media Access Function],
+      - {function: Media Stream Handler, names: [Media Stream Handler, Media Player, Media Streamer, 5GMSd Client, 5GMSu Client, 5GMS Client, Media Client, Media Access Client, Media Access Function,
+                 Access Client, DASH Access Client, CMMF Media Access Client, CMMF Media Player, HD Operation Point Receiver],
          repos: [rt-5gms-media-stream-handler, rt-5gms-common-android-library]}
       - {function: 5GMS-Aware Application, names: [5GMSd-Aware Application, 5GMSu-Aware Application, 5GMS-Aware Application, Media-aware Application], repos: [rt-5gms-application]}
       - {function: Application Provider, names: [5GMS Application Provider, 5GMSd Application Provider, 5GMSu Application Provider, Media Application Provider, Application Provider, Application Service Provider],
          repos: [rt-5gms-application-provider, rt-media-application-provider]}
       - {function: Media Server and Packager, names: [Media Server, Media Origin, Origin Server, Packager, Content Packager, Media Packager, Content Server, Content Preparation], repos: [rt-media-origin]}
-      - {names: [PCF, NEF, BSF], repos: [open5gs, rt-5gc-service-consumers]}
+      - {names: [PCF, NEF, BSF, Policy Control Function, Network Exposure Function], repos: [open5gs, rt-5gc-service-consumers]}
+      # Data Collection is a project of its own (a board for it is wanted, none exists yet): on this board only what links to 5GMS is judged
+      - {function: Data Collection AF, names: [Data Collection AF, Data Collection Application Function, DCAF], repos: [rt-data-collection-application-function, rt-5gms-application-function, rt-media-application-function]}
+      - {names: [Direct Data Collection Client], repos: [rt-5gms-media-session-handler, rt-5gms-media-stream-handler, rt-5gms-common-android-library]}
+      - {names: [MBMS Client], repos: [rt-mbms-client]}
+      - {names: [MBSTF Client, MBS Client, MBSF Client], repos: [rt-mbs-client]}
+      - {names: [License Server], repos: []}
+      - {names: [Edge Application Server, EAS], repos: []}
+    # a feature several functions take part in: the repositories of all of them, whatever function a task names
+    features:
+      - {match: Remote control, repos: [rt-5gms-application-provider, rt-media-application-provider, rt-5gms-application-function, rt-media-application-function, rt-5gms-application-server, rt-5gms-application, rt-5gms-media-session-handler, rt-5gms-media-stream-handler, rt-5gms-common-android-library]}
+      - {match: Media profiles and codecs, repos: [rt-5gms-application-provider, rt-media-application-provider, rt-media-origin]}
+      - {match: Audio and speech media profiles, repos: [rt-5gms-application-provider, rt-media-application-provider, rt-media-origin]}
+      # features that enable the others: every repository of the board
+      - {match: Common data types and API conventions, repos: &all5gms [rt-5gms-application-function, rt-media-application-function, rt-5gms-application-server, rt-5gms-media-session-handler, rt-5gms-media-stream-handler, rt-5gms-common-android-library, rt-5gms-application, rt-5gms-application-provider, rt-media-application-provider, rt-media-origin, open5gs, rt-5gc-service-consumers]}
+      - {match: Common Media Client Data, repos: *all5gms}
+      - {match: 5GMS architecture, repos: *all5gms}
   mbs:
     exercise: 'rt-mbs-examples (its recipe: an Open5GS MB-SMF, an MBS-enhanced AMF and an srsRAN gNB, a mock media server and scripts). A peer that it does not cover is a mock that you write; say in the pull request what each mock stands for.'
     functions:
@@ -102,3 +120,61 @@ boards:
       - {function: FLUTE receiver, names: [FLUTE receiver, FLUTE client], repos: [rt-libflute]}
       - {function: CMMF Encoder, names: [CMMF Encoder, CMMF encoder, encoder, CMMF Bitstream Generator/Source, CMMF Bitstream Generator, CMMF Source], repos: [rt-cmmf-encoder]}
       - {function: CMMF Decoder, names: [CMMF Decoder, CMMF decoder, decoder, bitstream parser, parser, CMMF Receiver, CMMF receiver], repos: [rt-cmmf-decoder]}
+
+# What the audit reads (code_audit.py). `columns`: the branches read for a card by the column it is in now; `all` is every branch of the repository. A repository reads
+# `main` and `development` unless its entry says otherwise (a branch name, or `none`: the private successors count as `development` only).
+# `interfaces`: the functions at the two ends of an interface or service, by board, from the specifications (TS 26.501 4.1 and 4.2, TS 26.510 clause 6 and TS 26.512
+# 4.11A and 4.12); a task that names no function falls on the functions of the interfaces it names. A d or u at the end (M4d, M5u) maps like its base.
+audit:
+  columns: {Backlog: all, In progress: all, In review: [development, main], Completed: [main], Bugs: [main, development]}
+  # WHAT IS TESTED TOGETHER. A test set lists the repositories that must run together, the branch each runs at, and the columns it serves; a card is tested in the set of its column
+  # (or, for a column that reads several branches, in the set whose branches its pins name). A deployment never mixes two sets, and a run is checked against EVERY member of the set,
+  # not only the repositories a card pins (tools/rig: deploy_plan.py, pin_check.py).
+  #   branch      the branch every member runs at; branch_of: {repo: branch} for a member that has another (a private successor that has only development)
+  #   repos       the members: they must run at the set's branch (the Application Function and the Application Server of a line work only with each other)
+  #   counterparts  repositories of the same line that this rig does not need to run (they are not checked)
+  test_sets:
+    - name: not-rel-19-main
+      columns: [Completed]
+      branch: main
+      repos: [rt-5gms-application-function, rt-5gms-application-server, rt-5gms-application, rt-5gms-media-session-handler, rt-5gms-media-stream-handler, rt-5gms-common-android-library]
+      counterparts: [rt-5gms-application-provider]
+    - name: not-rel-19-development
+      columns: [In review]
+      branch: development
+      repos: [rt-5gms-application-function, rt-5gms-application-server, rt-5gms-application, rt-5gms-media-session-handler, rt-5gms-media-stream-handler, rt-5gms-common-android-library]
+      counterparts: [rt-5gms-application-provider]
+    - name: rel-19-uplift
+      columns: [In progress, Bugs]
+      branch: feature/release-19-uplift
+      branch_of: {rt-media-application-function: development}
+      repos: [rt-media-application-function, rt-5gms-application-server, rt-5gms-application, rt-5gms-media-session-handler, rt-5gms-media-stream-handler, rt-5gms-common-android-library]
+      counterparts: [rt-media-application-provider]
+  interfaces:
+    5gms:
+      M1: [Application Provider, AF]
+      M2: [Application Provider, AS]
+      M3: [AF, AS]
+      M4: [AS, Media Stream Handler]
+      M5: [AF, Media Session Handler]
+      M6: [5GMS-Aware Application, Media Session Handler]
+      M7: [5GMS-Aware Application, Media Stream Handler]
+      M8: [5GMS-Aware Application, Application Provider]
+      M10: [AS]
+      M11: [Media Session Handler, Media Stream Handler]
+      M12: [Media Stream Handler]
+      M13: [Media Stream Handler, Application Provider]
+      Maf_Provisioning: [AF, Application Provider]
+      Maf_SessionHandling: [AF, Media Session Handler, AS]
+      Mas_Configuration: [AF, AS]
+      N5: [AF, PCF]
+      N6: [PCF]
+      N33: [AF, PCF]
+      Npcf_PolicyAuthorization: [AF, PCF]
+      Nnef_AFsessionWithQoS: [AF, PCF]
+      Nnef_AfSessionWithQoS: [AF, PCF]
+      Nnef_ChargeableParty: [AF, PCF]
+      Nnef_EventExposure: [AF, PCF]
+      Naf_EventExposure: [Data Collection AF, Application Provider]
+      Ndcaf_DataReporting: [Data Collection AF, AS, Media Session Handler]
+  not_interfaces: [INDIVIDUAL_SAMPLE, SUMMARY_MAXIMUM, SUMMARY_MEAN, SUMMARY_MINIMMUM]
