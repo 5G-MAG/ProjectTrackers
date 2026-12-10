@@ -15,36 +15,85 @@ Each card links the public 3GPP archive of its specifications, where the full cl
 
 Everything is drawn from the specifications alone and starts in Backlog with no audit comment yet. A sentence is placed in the release where it first appeared; a sentence that a later release only reworded keeps the earlier release. The specifications of the 5G MBS board were read from Release 17 on and those of the 5G Broadcast, Emergency Alerts and Content Delivery boards from Release 16 on, and all four hold older text (legacy MBMS, LTE), so on the first release of these boards Rel-N means Release N or earlier. The board column (Status) says where a task stands; the field Introduced in says the release its cases came with, so "what is new in Rel-19" is a filter.
 
+## The two audits and the cross-check
+
+A task is audited twice and cross-checked once. Each step posts its own report on the card, and each is done by an AI agent or a person who follows the steps below.
+
+| Step | What it does | Report | Moves the card |
+| --- | --- | --- | --- |
+| Read audit | Code review: reads the code in the branches the column claims and judges every case against the clause | `Audit of #N` | Backlog, In progress, In review, Completed or Bugs, by where the code is |
+| Test audit | Real testing: builds the code, runs the tests that name each case id, exercises the real flow against peers or mocks | `Test audit of #N` | Bugs when a case fails on `main` or `development`; otherwise nothing moves and the card is ready to cross-check |
+| Cross-check | Someone other than the author of the code and of the test audit works from the evidence the test audit posted, repeats what they choose, and decides | `Verification of #N` | Supported (the issue is closed), or back through the audits |
+
+The read audit goes first: it says where the code is, and the test audit runs on that branch. Reading is not testing. The read audit shows where the code is; the test audit shows that it works; only the cross-check makes a card Supported, and a tool never does.
+
+## Mandatory rules
+
+These rules are not advice. Each one is enforced by a tool or a hook where code can enforce it, and the last column says by what. A rule marked instruction cannot be checked by code: whoever runs the audit follows it, and the person who asked for the audit checks it in the report.
+
+| # | Rule | Enforced by |
+| --- | --- | --- |
+| 1 | **Order.** Read audit, then the second read, then the person's go, then post and move. A test audit only for a card with a current read audit. A cross-check only for a ready card in Completed. | `code_audit.py` and `board_sync.py` check every report; `board_sync.py ready` lists only Completed cards; a tool never sets Supported |
+| 2 | **Pin, and the branch follows the column.** A card is tested on the branch of its column: Completed on `main` (`master` for the old Application Provider), In review on `development`, In progress on the branch that holds the code (named in the read audit), Bugs on the branch where the case differed; Backlog has nothing to run. Every report names `repository@commit (branch)`. | `code_audit.py testplan` pins the branch and commit by the column; the report checks of both tools |
+| 3 | **Judge what ran.** A case that was not run is not Passes. A verdict compares the case text with an observation, never with memory. | `code_audit.py testreport` (command, result and evidence per row); the rig runner (`finish` needs the case table) |
+| 4 | **Two layers of test.** Layer 1 builds and runs the tests in a clean clone at the pinned commit. Layer 2 exercises the real flow on the rig, with video on the phone. A case that needs layer 2 and was not exercised is No test or Not testable, with the reason. | `testreport` (verdicts); instruction (which layer a case needs) |
+| 5 | **The rig only through the runner.** The device, the radio and the stack of a system are touched only through `baseline/5gmag/rig/rig_exercise.sh`: begin, gate, clean, play, capture, finish, in that order. No ad hoc command that touches the rig (the commands are the `deny` rules of the system, `rig/systems/<name>.yaml`). To put what a column requires on the rig, the runner has its own steps (`deploy-build`, `deploy-install`, `deploy-stack`, and `deploy-restore`, `deploy-stack-restore` to undo them). | the hook `rig-gate.py` denies every other command, and every script that holds one; the runner refuses a step out of order |
+| 6 | **Gate before the radio.** Quiet host (no builds, tests, headless browsers or agents), RF failures below 200 per second, phone attached, stack ready, no Dynamic Policy left over. | the runner (`gate`, `clean`) |
+| 7 | **Evidence.** A manifest of what runs (the commit of every binary), the screen recording, the logs, the case table. Every file is listed with its size and hash; a file over 5 MB stays out of git. | the runner (`begin`, `play`, `capture`, `finish`) |
+| 8 | **Nothing leaves without the person's go.** No post, no move, no label, no push. | the hook `confirm-posting.py` asks before `--apply`, `gh` writes and `git push`; `--apply` needs an owner of the organisation |
+| 9 | **Independence.** The second reader sees the packet only. The authors of the code, of the test audit and of the cross-check are three different agents or people. | `board_sync.py` checks the access of the author of a report; instruction for the rest (the agent definitions say it) |
+| 10 | **At most 3 agents at a time.** Agents draft; they never post. | instruction (the skill and the agent definitions) |
+| 11 | **Report every deviation.** If a step cannot be done as written, the report says so. No other method is substituted. | instruction |
+| 12 | **Never mix branches or sets.** What is tested together is declared in `code.yaml` (`audit.test_sets`): the repositories, the branch each runs at, and the columns the set serves. A card is tested in the set of its column, and what runs on the rig must be every member of that set at the commit it requires, not only what the card pins. A run on other builds says so, and its verdicts do not confirm the column. In this repository the sets are `not-rel-19-main`, `not-rel-19-development` and `rel-19-uplift`: the Application Function and the Application Server of a line work only with each other, so the sets never mix `rt-5gms-*` with `rt-media-*` or `main` with the uplift branch. | the runner: `deploy-build` builds only the members of the one set the pins select, at the pinned commits (`deploy_plan.py` refuses a mix of columns or of sets), and `deploy-install` checks the installed file against the build and records the commits; `begin` needs the test plan of each card and writes `pin-check.txt` (MATCH, MISMATCH, NOT RUNNING or UNKNOWN for every member of the set; CONTEXT for a pinned repository outside it); `finish` refuses unless every line is MATCH or CONTEXT and one is MATCH, or the person records why with `--other-builds "<reason>"`, which stamps "Confirms the column's branch: NO" on the evidence |
+
+The two hooks are registered in `.claude/settings.json` of this repository, so they apply to every session started in a clone, headless sessions included. `rig-gate.py` and the runner need the checkout of Standards2Deployments (`baseline/5gmag/rig/rig_exercise.sh`; set `CARDAUDIT_RUNNER` if it is not in the default place). The hooks block direct commands and scripts that hold a rig command; they cannot see inside a program that is not a script, so rule 5 also rests on the person who runs the audit.
+
 ## The statuses, and who may move a card
 
 | Status | Meaning | Set by | Next |
 | --- | --- | --- | --- |
 | Overall Progress | The grouping that monitors progress: one card per feature, with a progress bar over its tasks. A Supported task is closed, so the bar counts the Supported tasks. Never claimed or moved by hand | the filing tool | none |
 | Backlog | Everything that can be implemented, as read from the specifications. A card stays here while its cases are not in the code and nobody has taken it. A specification defect is never Backlog | the dry read of the specifications (the filing) | In progress |
-| In progress | Some of the cases are in the code, in any branch, but it is not ready: picked up and progressed. The implementer drives it; the audit sets the column. It carries a Strategy comment ([below](#the-strategy-comment-in-progress)) | the audit | In review, or back to Backlog when the claim is released and nothing is left |
-| Bugs | Implemented, but wrongly (a case Differs). It wins over the other columns: the report lists the other cases too | the audit, also when the cross-check finds a case that differs | In progress |
+| In progress | Some of the cases are in the code, in any branch, but it is not ready: picked up and progressed. The implementer drives it; the audit sets the column. Entering it needs no Strategy; the Strategy is written when the card leaves it to the right ([below](#the-strategy-in-the-description-a-card-that-moves-right-of-in-progress)) | the audit | In review, or back to Backlog when the claim is released and nothing is left |
+| Bugs | Implemented, but wrongly (a case Differs). It wins over the other columns: the report lists the other cases too | the read audit (a case Differs) or the test audit (a case Fails), also when the cross-check finds a case that does not hold | In progress |
 | Specification issue | Found while reading the specifications: a clause contradicts itself or another clause, or cannot be built as written. Say which clause and why. It has nothing to do with the code | the reading of the specifications | a person only (the defect is taken to the specification body, or the card is moved on with a note) |
-| In review | Landed in `development`, not yet on `main`: ready to be reviewed and tested | the audit | Completed, or Supported once tested and exercised, or back to In progress |
-| Completed | Landed in `main`, and the audit has confirmed it. The audit never moves a card further: only testing does | the audit | Supported once tested and exercised, or back to In progress, Bugs or Backlog |
-| Supported | Verified by testing and exercising the functionality: it all works as the specification says, with a passing test that names each case, cross-checked by someone other than the author. Reading the code is not enough. The issue is closed | the verifier, from the cards in In review and Completed | none |
+| In review | Landed in `development`, not yet on `main`: ready to be reviewed and tested | the audit | Completed when it reaches `main`, or back to In progress |
+| Completed | Landed in `main`, and the read audit has confirmed it. The read audit never moves a card further: only testing does | the read audit | Supported once the test audit shows it works and the cross-check agrees, or back to In progress, Bugs or Backlog |
+| Supported | Verified by testing and exercising the functionality: it all works as the specification says, with a passing test that names each case, shown by the test audit and cross-checked by someone other than the author. Reading the code is not enough. The issue is closed | the cross-check, from the cards in Completed (on `main`) whose test audit shows every case passing | none |
 
-How the audit sets the Status of a task, reading `main`, `development` and every other branch of the repositories, and running the tests where it can: any case Differs on `main` or `development`, Bugs; else only cases the readers could not settle, In progress (checked by hand, card by card); else every case Absent in every branch, Backlog; else any case Absent or Partly implemented, or implemented only in a branch other than `main` or `development`, In progress; else any case implemented on `development` and not on `main`, In review; else every case Implemented on `main`, Completed. Supported is set by the verifier (see Cross-check).
+How the read audit sets the Status of a task, reading `main`, `development` and every other branch of the repositories: any case Differs on `main` or `development`, Bugs; else only cases the readers could not settle, In progress (checked by hand, card by card); else every case Absent in every branch, Backlog; else any case Absent or Partly implemented, or implemented only in a branch other than `main` or `development`, In progress; else any case implemented on `development` and not on `main`, In review; else every case Implemented on `main`, Completed. The test audit adds one move: any case Fails on `main` or `development`, Bugs. Supported is set by the cross-check (see Cross-check).
 
-## Audit (a Backlog card with no audit comment)
+## The Audit field and the labels
 
-The board owner runs the audit regularly. A regular run reads the code again for every task that is not yet Supported, and moves the task with the code.
+Status says where a card is; the **Audit** field says how far it has been audited. It is a single-select field of the board with four values, and it is shown on the cards of the Kanban view (View, Fields, Audit; the API cannot set that, a person does it once).
+
+| Value | Means | Set by |
+| --- | --- | --- |
+| Not audited | no `Audit of #` comment on the card | the default; a feature card stays here |
+| Read | an `Audit of #` comment is on the card, whoever wrote it and whenever; the code was read | `board_sync.py audit` |
+| Tested | a `Test audit of #` comment is on the card | `board_sync.py audit` |
+| Cross-checked | someone other than the author of the test audit confirmed it from the evidence | a person only; no tool sets or takes it back |
+
+- The value follows the posted comments, never the other way round: nothing is set until the comment is on the card. A card with both comments is Tested.
+- An audit written under older rules still counts as Read (the code was checked), and the audit it was written under stays readable on the card. It is not a Test audit and it does not make a card ready to cross-check.
+- Labels stay as the record on the issue: `audit:read`, `audit:tested` (both added with the field) and `needs-person` (the audit found something only a person can decide: a card to retire, move or reclassify). The field is what the board shows; the labels are for filtering the issue list.
+- Supported is set by a person after the cross-check, and only for a card in Completed.
+
+## Read audit (a Backlog card with no audit comment)
+
+The read audit is the code review. The board owner runs it regularly. A regular run reads the code again for every task that is not yet Supported, and moves the task with the code. It reads and runs nothing: whether the code works is the [test audit](#test-audit-a-card-with-code-in-a-branch).
 
 1. Pick a task in Backlog that has no audit comment yet and no assignee. Take the feature or function you were asked to work on. Claim it (see Claims below) with the comment `auditing`. If someone else is already assigned, pick another task.
 2. Read the clause at the pinned version with the command in the issue. The sentences in the table are quotes, not the whole clause.
-3. Find the code of the component in the repositories listed under [Where the code is](README.md#where-the-code-is-and-how-to-build-and-test-it), at the head of `main`. Judge each case:
+3. Find the code of the component in the repositories listed under [Where the code is](README.md#where-the-code-is-and-how-to-build-and-test-it), in the branches that the column of the card claims (Backlog and In progress: every branch; In review: `development` and `main`; Completed: `main`; Bugs: the branch where the case differed). If what the column claims does not hold (no code where it should be), read every branch. Judge each case:
    - **Implemented**: the code does what the case says.
    - **Differs from the specification**: the code does something, and it is not what the case says.
    - **Absent**: nothing in the code does it.
-   - **Specification inconsistent**: the case cannot be built as written (it contradicts another clause or itself). Say which clause. This does not move the card: a Specification issue is raised from the reading of the specifications, not from the code.
+   - **Specification inconsistent**: the case cannot be built as written (it contradicts another clause or itself). Say which clause. Say it in the row with the specification, the clause or table and the sentences that contradict each other. `board_sync.py audit` then moves the card to Specification issue by itself, with a `Status:` comment that quotes the row, whatever the other cases say; a person takes it out of that column.
    - **Not applicable**: the case does not fall on this function (the statement was placed here by the reading rules by mistake), or it is a `may` case that the feature does not need and nobody implements (say Not applicable (optional)). Say why. A person checks the first kind; neither counts as a gap.
-4. Post the audit report (below). Then set the Status as the table above says (and when it is In progress, post the Strategy comment, [below](#the-strategy-comment-in-progress)): any case Differs on `main` or `development`, Bugs; else only cases the readers could not settle, In progress (checked by hand, card by card); else every case Absent in every branch, Backlog; else any case Absent or Partly implemented, or implemented only in a branch other than `main` or `development`, In progress; else any case implemented on `development` and not on `main`, In review; else every case Implemented on `main`, Completed. Supported is set by the verifier (see Cross-check).
+4. Post the audit report (below). Then set the Status as the table above says (and when the card moves right of In progress, to In review or Completed, the Strategy goes into its description first, [below](#the-strategy-in-the-description-a-card-that-moves-right-of-in-progress)): any case Differs on `main` or `development`, Bugs; else only cases the readers could not settle, In progress (checked by hand, card by card); else every case Absent in every branch, Backlog; else any case Absent or Partly implemented, or implemented only in a branch other than `main` or `development`, In progress; else any case implemented on `development` and not on `main`, In review; else every case Implemented on `main`, Completed. Supported is set by the cross-check (see Cross-check).
 
-A code reading is not a run. Say in the report which cases you also ran, and which you only read.
+A code reading is not a run: this audit does not say that a case works. When you did run a case, say so in the row; the test audit is where the runs are recorded.
 
 When the card names no repository for the function (the board README and `code.yaml` list none), there is no code to read: post the report with `Code: none, no repository for <function>`, give every case the verdict Absent with the evidence "no repository", and set Backlog. Do not invent a repository; a person decides where the code lives. When a repository has no test framework (its recipe says so), a case has no existing test to cite: the evidence is the source line, and the build adds the first test and says how to run it.
 
@@ -58,29 +107,76 @@ Code: <repository>@<commit> (main), read on <date>. Run or read only: <which>.
 
 | Case id | Verdict | What the code does | Evidence |
 | --- | --- | --- | --- |
-| <id> | Implemented / Differs from the specification / Absent / Specification inconsistent / Not applicable | <one sentence, in plain words> | <path:line in a public repository, or the test name> |
+| <id> | Implemented / Differs from the specification / Absent / Specification inconsistent / Not applicable | <one sentence, in plain words> | <path:line in a 5G-MAG repository, or the test name> |
 
-Decision: <Bugs | Backlog | In progress | In review | Completed>. Why: <one line>.
+Decision: <Bugs | Backlog | In progress | In review | Completed | none>. Why: <one line>.
 ````
 
-Evidence is the file and line (or the test) in a public 5G-MAG repository. For a private repository give the test name only. Everything on this board is public.
+`none` is for a task that holds no case its function can work on (every case Not applicable or Specification inconsistent): the report says so, the Status stays, and a person retires the card or moves its sentences (see Rules).
 
-## The strategy comment (In progress)
+Evidence is the file and line (or the test) in a 5G-MAG repository. A private repository is treated as public here: cite it the same way. Everything on this board is public. Put the branch in brackets after the evidence, for example `src/m3.py:41 (development)`: where the code is (`main`, `development` or another branch) sets the Status. For many cards, `code_audit.py` (see [README.md](README.md#how-the-cards-are-made)) finds the code in the branches the column of the card asks for and writes this report from the verdicts of the reader; it judges nothing.
 
-A task that goes to In progress also gets a short **Strategy** comment: **how** the code implements its cases. The card already says what the specification requires, so the comment is written from the code, not from the specification, and it never repeats the specification. Where the specification is not explicit about how to implement something, the comment says which approach the solution follows.
+**The report is applied by a tool.** `board_sync.py` (the generator of these cards, see [README.md](README.md#how-the-cards-are-made)) moves the card to the Decision of the newest report on it and writes the change as a `Status:` comment, so that nobody has to move the card by hand. It does so only when the report was written after 5 December 2026 by someone with access to this repository, has a row for every case to test and a Code line with `repository@commit`, and its Decision follows from its verdicts: any `Differs`, Bugs or In progress; every case Absent, Backlog; some Absent or Partly implemented, In progress; no case Absent or Differs, In progress, In review or Completed. A card that goes to In progress needs its Strategy comment first. A card in Supported, Specification issue or Overall Progress is never moved by the tool. A report that fails a check is left as it is, with the reason listed for the board owner: fix the report and post it again.
 
-Only a task that goes into In progress gets one, at that moment. Tasks that were already In progress on 5 December 2026, when this rule began, are not filled in afterwards. The audit posts it when it sets In progress, together with its report: it has read the code. Keep it brief (a few sentences) and in plain words for people. Say where the code lives (repository, branch, modules), the approach (the data flow, the main functions or classes, the libraries or the pattern used), the choices the specification leaves open, and what is not covered yet. When the approach changes, post a new comment in the same form: the latest one counts.
+## The Strategy in the description (a card that moves right of In progress)
+
+A task that moves right of In progress (to In review, then Completed, then Supported) carries a short **Strategy** section in the **description of the card**, between the markers `<!-- strategy -->` and `<!-- /strategy -->`, after the summary: **how** the code implements its cases. The card already says what the specification requires, so the section is written from the code, not from the specification, and it never repeats the specification. Where the specification is not explicit about how to implement something, it says which approach the solution follows.
+
+Entering In progress needs no Strategy and is never refused for it. The read audit writes the section when its Decision is In review or Completed (`code_audit.py post` puts it into the description before the report is posted), and `board_sync.py audit` refuses that move while the section is missing. When the approach changes the audit replaces the section; it is never repeated, so the description holds one. `file_issues.py` keeps the section when it rewrites a card. Cards already right of In progress on 9 December 2026, when this rule began, are not filled in afterwards. Keep it brief, as short bullets (Where, Approach, Left open by the specification, Not covered yet), in plain words for people. Say where the code lives (repository, branch, modules), the approach (the data flow, the main functions or classes, the libraries or the pattern used), the choices the specification leaves open, and what is not covered yet.
+
+The verdicts file holds the Strategy as `"strategy": {where, approach, open_choices, not_covered, evidence}`; the tool writes it in this form:
 
 ````
 Strategy of #<issue>, function <the function the card names>
 Code: <repository>@<commit or branch>, read on <date>.
 
-<A few sentences: how it is implemented, read from the code. Where the specification does not say how, the approach the solution follows.>
+- **Where:** <repository, branch, modules>
+- **Approach:** <how it is implemented, read from the code: the data flow, the main functions or classes, the pattern>
+- **Left open by the specification:** <the choices the code makes where the specification does not say how>
+- **Not covered yet:** <what is missing>
 
-Evidence: <path:line in a public repository>
+Evidence: <path:line in a 5G-MAG repository>
 ````
 
-Evidence is the file and line in a public 5G-MAG repository, as in the audit report.
+Evidence is the file and line in a 5G-MAG repository, as in the audit report.
+
+## Test audit (a card with code in a branch)
+
+The test audit is real testing. It does not decide from the code whether a case holds: it runs the case. It applies to a task in In progress, In review, Completed or Bugs, that is, one with code in a branch; a Backlog task has nothing to run.
+
+1. Pick a task whose newest read audit is current (the code has not moved since: its Code line names the commit) and that has no test audit for that commit. Claim it with the comment `testing`. Like `auditing`, it ends when the report is posted and does not count among the 3 claims.
+2. Pin the code: the repository, the branch and the commit. The branch is the one the read audit read the code on (In review: `development`; Completed: `main`; In progress: the branch that holds the code; Bugs: the branch where the case differed). Work from a clean clone at that commit.
+3. Build it with the commands in `code.yaml` and the recipe of the repository. Run the tests that carry the case ids on that commit (`code_audit.py testplan` lists them). Exercise the flow the card names, between the function and its peers (the reference implementations, mocks or the rig), and keep the messages exchanged and the logs.
+4. Judge each case that asks for behaviour:
+   - **Passes**: a test that names the case id passes on this commit, or the exercised behaviour is what the case says.
+   - **Fails**: it ran, and the behaviour is not what the case says.
+   - **No test**: no test names the case id. Say what you did instead (an exercise, or a throwaway harness outside the repository). The permanent test is the work of a Build card.
+   - **Not testable**: it cannot be run automatically (it needs a device, a radio or a person). Give the manual steps and their result under Not run.
+
+   A lead-in, a note or an informative line gets no row. A repository with no test framework is not a reason to skip the case: run it with a throwaway harness outside the repository and say so. Never change the repository in a test audit.
+5. Post the report (below). Then set the Status: any case Fails on `main` or `development`, Bugs; otherwise the column does not change. A card that goes to Bugs is fixed by a Build card, then audited again.
+
+### The test audit report
+
+One comment on the issue, in this form. It is the evidence the cross-check starts from, so another person must be able to repeat every row.
+
+````
+Test audit of #<issue>, <specification> <version> clause <x.y.z>, function <the function the card names>
+Code: <repository>@<commit> (<branch>), tested on <date>. Build: <command, result>.
+
+| Case id | Verdict | Test or exercise | Command and result | Evidence |
+| --- | --- | --- | --- | --- |
+| <id> | Passes / Fails / No test / Not testable | <test name that carries the case id, or the exercise step> | <command>: <result> | <log or capture link, or path:line> |
+
+Exercise: <the flow run against peers or mocks, the messages exchanged, where the log is; or: none, and why>
+Not run: <cases not run and why (radio, device, person), with the manual steps and their result; or: none>
+
+Decision: <Bugs | none>. Why: <one line>.
+````
+
+Evidence is public: a log or capture where others can open it (the pull request, a file in a repository), or the command and its result in the row. A private repository is treated as public: cite its files and lines the same way. No secrets and no personal data in a log.
+
+A card is **ready to cross-check** when it is in Completed and its newest test audit names a commit that is still the head of its branch, has no Fails and no No test row, and every Not testable row has its manual steps and their result. A test audit holds for that commit only: when the code moves, test again. `board_sync.py ready` lists the cards that are ready.
 
 ## Cases that do not ask for behaviour
 
@@ -111,19 +207,24 @@ Every case that asks for behaviour (`shall`, `should`, a `may` you implement, an
 
 ## Build (Backlog)
 
-1. Pick a task with the Status Backlog or Bugs (fix the Bugs first), and no assignee. Claim it (see Claims below) and work on it. The audit moves the task to In progress when it finds some of its cases in the code, and posts the Strategy comment then (see [The strategy comment](#the-strategy-comment-in-progress)). If someone else is already assigned, pick another task. The first assignee keeps it.
+1. Pick a task with the Status Backlog or Bugs (fix the Bugs first), and no assignee. Claim it (see Claims below) and work on it. The audit moves the task to In progress when it finds some of its cases in the code, and posts the Strategy comment then (see [The strategy comment](#the-strategy-in-the-description-a-card-that-moves-right-of-in-progress)). If someone else is already assigned, pick another task. The first assignee keeps it.
 2. Read the whole issue and the audit report. Implement each case that is Absent or Differs, in the repository named in the audit report, with one test per case (see Tests are required above; where the repository has no test framework, adding one is part of this card).
-3. Exercise the feature as the issue says (the flow of the clause, between the function and its peers, against the reference implementations or mocks) and attach the log and the messages exchanged to the pull request.
+3. Exercise the feature as the issue says (the flow of the clause, between the function and its peers, against the reference implementations or mocks) and attach the log and the messages exchanged to the pull request. The test audit repeats this on the merged commit.
 4. Open the pull request (one in each repository when the cases fall in several; each links the issue), quote each clause as `Basis: <specification> <version> clause <x.y.z>: "<sentence>"`, name the test that covers each case, and run `3gpp-verify --commits <base>..HEAD --strict`.
 5. When it is merged into `development` (all of them, when there are several), the audit sets In review; when it reaches `main`, the audit sets Completed. The pull request goes against the branch the recipe of the repository names under Conventions for contributors (for most 5G-MAG repositories `development`); the audit reads `main`, `development` and the other branches.
 
 ## Claims
 
-Several people run agents on the same board, so a claim says whose it is. Assign the task to the GitHub account the agent runs under and comment `claimed by <person>, agent <name or run>`. Set the field Claimed by to the same words. A claim with no activity (comment, commit or status change) for 7 days may be released by anyone: comment `released: no activity since <date>`, remove the assignee, and set the Status back (In progress to Backlog). One agent holds at most 3 claims at a time. An audit claim (the comment `auditing`) is short: it does not count among the 3 and ends when the audit report is posted.
+Several people run agents on the same board, so a claim says whose it is. Assign the task to the GitHub account the agent runs under and comment `claimed by <person>, agent <name or run>`. Set the field Claimed by to the same words. A claim with no activity (comment, commit or status change) for 7 days may be released by anyone: comment `released: no activity since <date>`, remove the assignee, and set the Status back (In progress to Backlog). One agent holds at most 3 claims at a time. An audit claim (the comment `auditing` or `testing`) is short: it does not count among the 3 and ends when the report is posted.
 
-## Cross-check and testing (In review and Completed)
+## Cross-check (Completed)
 
-Only testing and exercising the functionality make a card Supported; reading the code, as the audit does, is not enough. The cross-check takes the cards in In review and Completed, and someone other than the author of the code or of the audit report does it; where possible an agent run by a different person. Re-read each case against the clause at the pinned version. Run the named tests on the base and the head commit and check that each fails without the change and passes with it; for a case the audit found Implemented, check the evidence in the report and run the existing tests that cover it. Run `3gpp-verify --commits <base>..HEAD --strict` on the pull request, if there is one. Then tick the cases in the issue (a `may` case that nobody implements counts as ticked when it is reported Not applicable (optional)), post the verification report, set the Status to Supported and close the issue. If a case does not hold, say so in the verification report; the audit then sets the Status (Bugs when the case differs, otherwise In progress or Backlog).
+Only testing and exercising the functionality make a card Supported; reading the code, as the read audit does, is not enough. The cross-check takes the cards in Completed that are ready to cross-check (see [The test audit report](#the-test-audit-report)) and starts from the evidence the test audit posted. `main` is what is Completed; `development` is what is In review. A card in In review is not cross-checked: it can be test-audited early to find bugs (a Fails sends it to Bugs), and it is tested again when it reaches `main`. Someone other than the author of the code and of the test audit does it; where possible an agent run by a different person.
+
+1. Read the test audit: the commit, the build, every row, the exercise and what was not run. Check that the commit is still the head of its branch; if not, the test audit is out of date and the card goes back to it.
+2. Repeat it. Build at that commit and run the commands of the rows you choose; run at least every row that carries the weight of the card (the exercise of the flow, and any row whose evidence you cannot judge from the report). A row you repeat must give the result the test audit gave. Repeat every Not testable row that has manual steps.
+3. Re-read each case against the clause at the pinned version. Run the named tests on the base and the head commit and check that each fails without the change and passes with it; for a case the audit found Implemented, check the evidence in the report and run the existing tests that cover it. Run `3gpp-verify --commits <base>..HEAD --strict` on the pull request, if there is one.
+4. Tick the cases in the issue (a `may` case that nobody implements counts as ticked when it is reported Not applicable (optional)), post the verification report, set the Status to Supported and close the issue. If a case does not hold, say so in the verification report; the card goes back to the audits (Bugs when the case differs, otherwise In progress or Backlog).
 
 ### The verification report
 
@@ -131,26 +232,32 @@ The cross-check ends with a comment on the issue, from the verifier, in this for
 
 ````
 Verification of #<issue>, <specification> <version> clause <x.y.z>
+Test audit: <link to the comment>, <repository>@<commit> (<branch>), still the head of the branch: <yes>.
 Base: <commit>. Head: <commit>. Pull request: <link, or none when the audit found every case Implemented>.
 
 | Case id | Test | Fails on base | Passes on head | Clause re-read |
 | --- | --- | --- | --- | --- |
 | <id> | <test name> | yes: <command, result> | yes: <command, result> | yes, at <version> |
 
+Repeated from the test audit: <the rows, with the command and the result each gave now>.
 Cases the audit found Implemented: evidence checked and existing tests pass: <command, result>.
 3gpp-verify --commits <base>..HEAD --strict: <result, or not applicable>.
 Decision: Supported. (or: cases <ids> do not hold because <reason>; the audit sets the Status.)
 ````
 
-The verifier runs the tests itself. A report that only repeats what the author or the auditor wrote is not a verification.
+The verifier runs the tests itself. A report that only repeats what the author or the auditors wrote is not a verification.
 
 ## Rules
 
 - Never work on a feature card: move its tasks. Never edit the machine block under **For an agent** or the table of cases. Comment instead. The tick list is ticked only by the verifier.
-- Never cross-check your own work, and never set Supported on it. The auditor and the verifier of a card are not the same agent.
-- A task that goes into In progress gets a Strategy comment at that moment: how the code implements it, read from the code. Never copy it from the specification.
+- Never cross-check your own work, and never set Supported on it. The author of the code, the test audit and the verifier of a card are not the same agent.
+- A task that moves right of In progress (In review, Completed, Supported) gets a Strategy section in its description when it moves: how the code implements it, read from the code. Never copy it from the specification. Entering In progress needs none.
 - Cards are moved by the AI agents, by what the code shows. A card that someone parks stays in Backlog (there is no On hold column).
 - If an issue looks wrong (the specification says something else, or a case does not apply), comment with the clause and the reason and leave the Status. A person decides.
 - A task must hold at least one case that its function can work on. A card with only lead-ins, notes or informative lines, or only sentences that fall on another function, cannot be worked and should not exist. The audit says so in its report and leaves the Status; a person retires the card or moves its sentences to the right task. Nobody builds on it.
 - Write each status change as a comment, tools included: `Status: <from> to <to>. Why: <one line>. Evidence: <audit report, pull request, test names, commit>`.
+- A card whose every case is Not applicable or Absent, because nothing implements it, is Backlog; it is never Completed. A card whose cases belong to another component (for example DCAF) is kept at that component's level or in Backlog until code exists. Where a tool stops at Decision `none`, a person moves the card and writes the Status comment.
+- A command that takes several cards acts on every card it is given or refuses; it never acts on the first and says nothing of the rest.
+- Decisions of the person who owns the board are written here, in this file, the same day. A decision that is only said in a session does not exist for the next one.
+- A case where two parts of the specification contradict each other (a table against its OpenAPI annex) is judged by the precedence rule the specification gives (annex C.1 of TS 26.512: the annex wins), checked in the text of the pinned version, never from memory. The code is then judged against the part that wins, the contradiction is a Specification issue (`board_sync.py spec-issue`, clause quoted), and `unsettled` is only for what the code and the text together cannot settle. A card is never moved to In progress because of a defect of the specification.
 - Everything here is public. No secrets, no personal data, and no specification text beyond the quoted sentences.
