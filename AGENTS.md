@@ -71,10 +71,10 @@ Status says where a card is; the **Audit** field says how far it has been audite
 | --- | --- | --- |
 | Not audited | no `Audit of #` comment on the card | the default; a feature card stays here |
 | Read | an `Audit of #` comment is on the card, whoever wrote it and whenever; the code was read | `board_sync.py audit` |
-| Tested | a `Test audit of #` comment is on the card | `board_sync.py audit` |
+| Tested | the newest `Test audit of #` comment has at least one Passes or Fails row: something ran and was observed | `board_sync.py audit` |
 | Cross-checked | someone other than the author of the test audit confirmed it from the evidence | a person only; no tool sets or takes it back |
 
-- The value follows the posted comments, never the other way round: nothing is set until the comment is on the card. A card with both comments is Tested.
+- The value follows the posted comments, never the other way round: nothing is set until the comment is on the card. A Test audit in which nothing ran (every row No test or Not testable) leaves the card Read, never Tested; a card already marked Tested is taken back to Read when its newest Test audit shows that nothing ran.
 - An audit written under older rules still counts as Read (the code was checked), and the audit it was written under stays readable on the card. It is not a Test audit and it does not make a card ready to cross-check.
 - Labels stay as the record on the issue: `audit:read`, `audit:tested` (both added with the field) and `needs-person` (the audit found something only a person can decide: a card to retire, move or reclassify). The field is what the board shows; the labels are for filtering the issue list.
 - Supported is set by a person after the cross-check, and only for a card in Completed.
