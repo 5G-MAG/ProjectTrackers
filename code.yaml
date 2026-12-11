@@ -126,7 +126,7 @@ boards:
 # `interfaces`: the functions at the two ends of an interface or service, by board, from the specifications (TS 26.501 4.1 and 4.2, TS 26.510 clause 6 and TS 26.512
 # 4.11A and 4.12); a task that names no function falls on the functions of the interfaces it names. A d or u at the end (M4d, M5u) maps like its base.
 audit:
-  columns: {Backlog: all, In progress: all, In review: [development, main], Completed: [main], Bugs: [main, development]}
+  columns: {Not started: all, In branches: all, On development: [development, main], On main: [main]}
   # WHAT IS TESTED TOGETHER. A test set lists the repositories that must run together, the branch each runs at, and the columns it serves; a card is tested in the set that serves its column
   # (the column decides the set and the set decides the branch of every member; the pins of a card only select among several sets that serve one column). A deployment never mixes two sets, and a run is checked against EVERY member of the set,
   # not only the repositories a card pins (tools/rig: deploy_plan.py, pin_check.py).
@@ -135,17 +135,17 @@ audit:
   #   counterparts  repositories of the same line that this rig does not need to run (they are not checked)
   test_sets:
     - name: not-rel-19-main
-      columns: [Completed]
+      columns: [On main]
       branch: main
       repos: [rt-5gms-application-function, rt-5gms-application-server, rt-5gms-application, rt-5gms-media-session-handler, rt-5gms-media-stream-handler, rt-5gms-common-android-library]
       counterparts: [rt-5gms-application-provider]
     - name: not-rel-19-development
-      columns: [In review]
+      columns: [On development]
       branch: development
       repos: [rt-5gms-application-function, rt-5gms-application-server, rt-5gms-application, rt-5gms-media-session-handler, rt-5gms-media-stream-handler, rt-5gms-common-android-library]
       counterparts: [rt-5gms-application-provider]
     - name: rel-19-uplift
-      columns: [In progress, Bugs]
+      columns: [In branches]
       branch: feature/release-19-uplift
       branch_of: {rt-media-application-function: development}
       repos: [rt-media-application-function, rt-5gms-application-server, rt-5gms-application, rt-5gms-media-session-handler, rt-5gms-media-stream-handler, rt-5gms-common-android-library]

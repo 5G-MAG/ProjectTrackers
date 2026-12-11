@@ -1,11 +1,11 @@
 ---
 name: card-audit
-description: Run the audit workflow on the task cards of the 5G-MAG project boards (5G-MAG/ProjectTrackers): check that what the specifications say, as the cards quote it, is correctly implemented and, when it is, Supported. Use when asked to audit, review, test, verify or cross-check a card or a column, to list the cards ready to cross-check, or to move cards by what the code shows. Dispatches the read audit, the test audit and the cross-check, from the right of the board to the left.
+description: Run the audit workflow on the task cards of the 5G-MAG project boards (5G-MAG/ProjectTrackers): check that what the specifications say, as the cards quote it, is correctly implemented and, when it is, ready for a person to move to Supported. Use when asked to audit, review, test, verify or cross-check a card or a column, to list the cards ready to cross-check, or to move cards by what the code shows. Dispatches the read audit, the test audit and the cross-check, from the right of the board to the left.
 ---
 
 # card-audit: the workflow, and who does what
 
-Objective: check that what the specifications say (the cases on the cards) is correctly implemented and, when it is, make the card Supported. Rules: `AGENTS.md` of this repository, which wins over this file. Tools: `baseline/5gmag/` of the private repository 5G-MAG/Standards2Deployments, checked out next to this clone; run them from that folder (set `TOOLS=<path>/baseline/5gmag`). Their README, "Running an audit", has the setup.
+Objective: check that what the specifications say (the cases on the cards) is correctly implemented and, when it is, make a card ready for a person to move to Supported. Rules: `AGENTS.md` of this repository, which wins over this file. Tools: `baseline/5gmag/` of the private repository 5G-MAG/Standards2Deployments, checked out next to this clone; run them from that folder (set `TOOLS=<path>/baseline/5gmag`). Their README, "Running an audit", has the setup.
 
 ## Set up first (once per checkout)
 
@@ -15,16 +15,16 @@ Run `<Standards2Deployments checkout>/baseline/5gmag/audit_setup.sh`. It makes t
 
 | Step | Skill | Agent (separate context) | Report on the card | Moves the card |
 | --- | --- | --- | --- | --- |
-| 1 Read audit | `read-audit` | `read-auditor`, then `second-reader` on the Implemented and Differs rows | `Audit of #N` | the column, by where the code is |
-| 2 Test audit | `test-audit` | `test-auditor` | `Test audit of #N` | Bugs when a case fails; else nothing (the Audit field becomes Tested when every case is judged; Live and Unit show the layer) |
+| 1 Read audit | `read-audit` | `read-auditor`, then `second-reader` on the Implemented and Differs rows | `Audit of #N` | the column, by where the code is (and the Defect flag, the Audit field and the bar) |
+| 2 Test audit | `test-audit` | `test-auditor` | `Test audit of #N` | no card moves; the Defect flag Bug? when a case fails, and the Audit field becomes Unit Tested or Live Tested when every case is judged (Live and Unit show the layer) |
 | 3 Ready list | this skill | none (a command) | none | nothing |
-| 4 Cross-check | `cross-check` | `cross-checker` (never the agent or person who wrote the code or the test audit) | `Verification of #N` | Supported |
+| 4 Cross-check | `cross-check` | `cross-checker` (never the agent or person who wrote the code or the test audit) | `Verification of #N` | nothing: a person moves the card to Supported |
 
-A card goes through 1, 2 and 4 in that order. Steps 1 and 2 may be run for a column at a time; step 4 only on a ready card, and only a card in Completed (on `main`) that is Tested with Live above zero is ever ready (Tested with Live 0 is not: it needs a live run on the rig first): In review is on `development` and waits until it reaches `main`.
+A card goes through 1, 2 and 4 in that order. Steps 1 and 2 may be run for a column at a time; step 4 only on a ready card, and only a card On main (on `main`) with a full bar that is Live Tested is ever ready (Unit Tested is not: it needs a live run on the rig first): On development is on `development` and waits until it reaches `main`.
 
 ## Order: right to left
 
-Completed, then In review, In progress, Bugs, Backlog. Test audits (step 2) first on Completed (`main`, what unlocks Supported), then In review (`development`: finds bugs early, and is tested again when it reaches `main`), then In progress and Bugs. Backlog gets a read audit only. A card whose read audit is missing or out of date (its commit is not the head of its branch) gets a read audit first.
+On main, then On development, In branches, Not started. Test audits (step 2) first on On main (`main`, what unlocks Supported), then On development (`development`: finds bugs early, and is tested again when it reaches `main`), then In branches. Not started gets a read audit only. A card whose read audit is missing or out of date (its commit is not the head of its branch) gets a read audit first.
 
 ## How to dispatch
 
@@ -36,13 +36,13 @@ Completed, then In review, In progress, Bugs, Backlog. Test audits (step 2) firs
 
 ## Mandatory rules
 
-The twelve rules of `AGENTS.md`, "Mandatory rules", apply to every step, and tools and hooks enforce most of them. In short: the order of the steps (1); every report pinned to `repository@commit (branch)`, and a card tested on the branch of its column: Completed `main`, In review `development` (2); never mix branches: what runs must be the pinned commit (12, enforced by the runner's pin check); judge only what ran (3); two layers of test, build and exercise (4); the radio, the phone and the 5GMS stack only through `rig/rig_exercise.sh`, in the order begin, gate, clean, play, capture, finish (5, 6, 7, enforced by the hook `rig-gate.py` and by the runner); nothing posted, moved or pushed without the person's go (8, enforced by the hook `confirm-posting.py`); independence of the readers and the checkers (9); at most 3 agents at a time (10); every deviation reported (11). A denial from a hook or a refusal from a tool is the rule working: report it to the person, do not work round it, do not substitute another method.
+The twelve rules of `AGENTS.md`, "Mandatory rules", apply to every step, and tools and hooks enforce most of them. In short: the order of the steps (1); every report pinned to `repository@commit (branch)`, and a card tested on the branch of its column: On main `main`, On development `development` (2); never mix branches: what runs must be the pinned commit (12, enforced by the runner's pin check); judge only what ran (3); two layers of test, build and exercise (4); the radio, the phone and the 5GMS stack only through `rig/rig_exercise.sh`, in the order begin, gate, clean, play, capture, finish (5, 6, 7, enforced by the hook `rig-gate.py` and by the runner); nothing posted, moved or pushed without the person's go (8, enforced by the hook `confirm-posting.py`); independence of the readers and the checkers (9); at most 3 agents at a time (10); every deviation reported (11). A denial from a hook or a refusal from a tool is the rule working: report it to the person, do not work round it, do not substitute another method.
 
 ## Ground rules
 
 - A tool finds, checks and renders. It judges nothing. The verdicts are the agent's, from the code, the clause at the pinned version, and what it ran.
-- Every decision of the board owner goes into `AGENTS.md` the same day; read it before each session, it wins over memory. The Audit field of the board (Not audited, Read, Tested, Cross-checked) and its number fields Live and Unit follow the posted comments; only a person sets Cross-checked.
-- Nothing is posted and no card moves without the person's go. Never set Supported except by the cross-check, and never by a tool.
+- Every decision of the board owner goes into `AGENTS.md` the same day; read it before each session, it wins over memory. The Audit field of the board (No Audit, Read, Unit Tested, Live Tested), the Defect flag (Bug?, Spec?), the bar (the field Implemented) and the number fields Live and Unit follow the posted comments; the tools write them, nobody sets them by hand. The columns say only where the code is.
+- Nothing is posted and no card moves without the person's go. Supported is moved by a person only, after the cross-check, and never by a tool.
 - The author of the code, of the test audit and of the cross-check are three different agents or people.
 - Everything posted is public: no secrets, no personal data, no specification text beyond the quoted sentences. Findings that must stay internal do not go on a card.
 - Say plainly what was not done. A row that was not run is not Passes.
@@ -50,7 +50,7 @@ The twelve rules of `AGENTS.md`, "Mandatory rules", apply to every step, and too
 
 ## Step 3: ready list
 
-`$PY $TOOLS/board_sync.py ready` lists the cards in Completed that are Tested with Live above zero and whose newest test audit has no Fails and no No test row and names a commit (ready); the cards whose test audit failed or has gaps (not ready); the cards Tested with Live 0 (waiting for a live run on the rig); the cards Tested with a live run, clean, but not in Completed (waiting for `main`); and the cards whose audit is out of date (the code moved). Report the lists as they come. Hand ready cards to the person for a cross-checker who did not write the code or the test audit.
+`$PY $TOOLS/board_sync.py ready` lists the cards On main with a full bar that are Live Tested and whose newest test audit has no Fails and no No test row and names a commit (ready); the cards whose test audit failed or has gaps (not ready); the cards that are only Unit Tested (waiting for a live run on the rig); the cards Live Tested and clean, but with the bar not full or not On main (waiting); and the cards whose audit is out of date (the code moved). Report the lists as they come. Hand ready cards to the person for a cross-checker who did not write the code or the test audit.
 
 After an audit is posted and applied, run `$PY $TOOLS/board_sync.py pending --issue N --apply`: it writes the Next field and the pending block of the card, so the card says what is left to do.
 
