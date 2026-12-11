@@ -35,7 +35,7 @@ The person says which audit to run, and only that one is run. A read audit needs
 
 | The person says | What runs | What it needs | What it writes |
 | --- | --- | --- | --- |
-| a read audit | the read audit: code read in the branches of the column, a second reader on Implemented and Differs rows | the repositories, nothing else | the `Audit of #` comment, the Status, the Defect flag, the Audit field, the bar, the Next field and the pending block |
+| a read audit | the read audit: code read in the branches of the column, a second reader on Implemented and Differs rows | the repositories, nothing else | the `Audit of #` comment, the Status, the Defect flag, the Audit field, the bar, the Live and Unit fields and the Next field |
 | a unit audit | layer 1 of the test audit: build and tests (or throwaway harnesses) in a clean clone at the pinned commit, `Live run: none` | the repositories and their build tools, a current read audit | the `Test audit of #` comment, the Unit count, Unit Tested when every case is judged |
 | a live audit | layer 2 of the test audit: the real flow on the Rel-19 rig through the runner, with the phone | the rig, a current read audit, the quiet host | the `Test audit of #` comment with `Live run:` and `Live:` rows, the Live count, Live Tested when every case is judged |
 
@@ -90,7 +90,7 @@ Status says where the code is; three fields say the rest. The **Audit** field sa
 | Unit Tested | the newest `Test audit of #` comment judged every case (Passes, Fails or Not testable with manual steps, no row judged No test) and none on the rig (Live 0) | `board_sync.py audit` |
 | Live Tested | the same, and at least one case judged on the rig with live signal (Live above zero) | `board_sync.py audit` |
 
-- **Live** is the number of rows judged Passes or Fails live on the rig (rows whose "Test or exercise" cell starts with `Live:`, in a report with a `Live run: <run id>` line, the id of the run of `rig/rig_exercise.sh` with its evidence folder). **Unit** is the number of rows judged Passes or Fails by a build and test run or a harness in a clean clone. The same numbers are in a line `Tested: live N of T, unit M of T` (T is the total of cases) that the tool keeps in the card description between `<!-- tested -->` and `<!-- /tested -->`; `file_issues.py` keeps it when it rewrites a card, like the Strategy.
+- **Live** is the number of rows judged Passes or Fails live on the rig (rows whose "Test or exercise" cell starts with `Live:`, in a report with a `Live run: <run id>` line, the id of the run of `rig/rig_exercise.sh` with its evidence folder). **Unit** is the number of rows judged Passes or Fails by a build and test run or a harness in a clean clone. The description of the card does not carry these numbers; the board fields say it.
 - The values follow the posted comments, never the other way round: nothing is set until the comment is on the card. A Test audit in which nothing ran (every row No test or Not testable) leaves the card Read. The tool sets Audit, Live, Unit and the line from the posted comments, also downwards (a newer Test audit with a No test row takes a card back to Read, and Live and Unit follow it). A card that is only Unit Tested is not ready to cross-check: a live run on the rig comes first.
 - An audit written under older rules still counts as Read (the code was checked), and the audit it was written under stays readable on the card. It is not a Test audit and it does not make a card ready to cross-check.
 - **Defect** is a single-select field with the values Bug?, Spec? and Bug? + Spec?, empty when there is none. **Bug?**: a case Differs on `main` or `development` (newest read audit), or a test Fails on `main` or `development` (newest test audit), or a `3gpp-review` finding Violated of severity High or Medium with `path:line` evidence, newer than both audits (`board_sync.py review`, comment marker `<!-- defect: Bug? -->`). **Spec?**: a case judged Specification inconsistent (naming the specification and the clause), or `board_sync.py spec-issue` (comment marker `<!-- defect: Spec? -->`), newer than the newest read audit. The tools take a flag back once the newest audit no longer finds the issue. A flag never moves a card.
@@ -100,9 +100,9 @@ Status says where the code is; three fields say the rest. The **Audit** field sa
 
 ## What is pending on a card (the Next field)
 
-Every card says what is pending, so that whoever takes it (a person or an agent) needs no other file. The board has a single-select field **Next**, and the card description has a block between `<!-- pending -->` and `<!-- /pending -->` (put before the Tested line and the Strategy, kept by `file_issues.py` when it rewrites the card). `board_sync.py pending` writes both from the newest read audit and the newest test audit under the current rules (a dry run unless `--apply`); it is run after every audit is posted.
+Every card says what is pending, so that whoever takes it (a person or an agent) needs no other file. The board has a single-select field **Next**; the description of the card stays stable and carries no pending block. `board_sync.py pending` writes the field Next from the newest read audit and the newest test audit under the current rules (a dry run unless `--apply`); it is run after every audit is posted.
 
-| Next | When | What the block lists |
+| Next | When | What is left |
 | --- | --- | --- |
 | Audit | the card has no read audit under the current rules | nothing to list: read the code first |
 | Fix | the read audit judged a case Differs | the case ids: the code contradicts the clause |
@@ -112,7 +112,7 @@ Every card says what is pending, so that whoever takes it (a person or an agent)
 | Cross-check | nothing above applies and the card is not Supported | nothing more to do for the agent: a person confirms the evidence |
 | Done | the card is Supported | |
 
-The order is the order of the table: the first step that applies is the Next. A case that is to be fixed or implemented is not also listed to test. The block lists the first twelve case ids and the number of the others; the audit comments hold them all. Defects are recorded per card, here in ProjectTrackers, as cases judged Differs or Fails (the Defect flag Bug?): no issue is opened in a code repository.
+The order is the order of the table: the first step that applies is the Next. A case that is to be fixed or implemented is not also to test. The details of an audit are in its comment on the card. Defects are recorded per card, here in ProjectTrackers, as cases judged Differs or Fails (the Defect flag Bug?): no issue is opened in a code repository.
 
 ## Read audit (a Not started card with no audit comment)
 
@@ -253,7 +253,7 @@ Every case that asks for behaviour (`shall`, `should`, a `may` you implement, an
 
 ## Claims
 
-Several people run agents on the same board, so a claim says whose it is. Assign the task to the GitHub account the agent runs under and comment `claimed by <person>, agent <name or run>`. Set the field Claimed by to the same words. A claim with no activity (comment, commit or status change) for 7 days may be released by anyone: comment `released: no activity since <date>`, remove the assignee, and set the Status back (In branches to Not started). One agent holds at most 3 claims at a time. An audit claim (the comment `auditing` or `testing`) is short: it does not count among the 3 and ends when the report is posted.
+Several people run agents on the same board, so a claim says whose it is. Assign the task to the GitHub account the agent runs under and comment `claimed by <person>, agent <name or run>`. A claim with no activity (comment, commit or status change) for 7 days may be released by anyone: comment `released: no activity since <date>`, remove the assignee, and set the Status back (In branches to Not started). One agent holds at most 3 claims at a time. An audit claim (the comment `auditing` or `testing`) is short: it does not count among the 3 and ends when the report is posted.
 
 ## Cross-check (On main)
 
