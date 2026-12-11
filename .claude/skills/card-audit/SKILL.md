@@ -32,7 +32,8 @@ On main, then On development, In branches, Not started. Test audits (step 2) fir
 2. Run at most 3 agents at the same time (the owner's token budget), one card each. Brief each agent with: the card number, the step, the work folder, `TOOLS`, and the commit of `AGENTS.md` you read. An agent writes drafts into `.audit/` and returns the paths and a summary; it never posts and never moves a card.
 3. For step 1, when a `read-auditor` is done, give a `second-reader` the packet only, never the verdicts, and compare: a row where they differ goes back to the reader with both sentences.
 4. Collect the batch and show it: per card the verdicts counted, the decision, what was not done. Wait for the person's go. On go, post and move as the skill of the step says. Outward actions (`--apply`, `gh ... comment`, `gh api` writes, `git push`) ask for confirmation by a hook in `.claude/settings.json`; do not work around it.
-5. Pilot first: the first batch of a new column is shown card by card, and the person's corrections go to the next batch.
+5. Many cards in a row (a read audit of the cards whose Next is Audit): `python3 $TOOLS/audit_run.py --stop-after N` runs the batches. Its prompt is `texts/audit_prompt.txt`: it names this skill and AGENTS.md and states no rule, so run it instead of writing a prompt by hand (`--dry-run` shows what it would do). It posts with the tools of step 4 only when the person asked for the run.
+6. Pilot first: the first batch of a new column is shown card by card, and the person's corrections go to the next batch.
 
 ## Mandatory rules
 
