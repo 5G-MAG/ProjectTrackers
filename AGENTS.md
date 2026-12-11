@@ -64,7 +64,7 @@ The two hooks are registered in `.claude/settings.json` of this repository, so t
 
 ## The statuses, and who may move a card
 
-The columns say only where the code is. They say nothing of whether it works: the Defect flag ([below](#the-audit-field-the-defect-flag-and-the-bar)) says that. There is no Bugs column and no Specification issue column, and nothing moves a card to them.
+The columns say only where the code is. They say nothing of whether it works: the Defect flag ([below](#the-audit-field-the-defect-flag-and-the-bar)) says that. A flag never moves a card.
 
 | Status | Meaning | Set by | Next |
 | --- | --- | --- | --- |
@@ -92,10 +92,10 @@ Status says where the code is; three fields say the rest. The **Audit** field sa
 
 - **Live** is the number of rows judged Passes or Fails live on the rig (rows whose "Test or exercise" cell starts with `Live:`, in a report with a `Live run: <run id>` line, the id of the run of `rig/rig_exercise.sh` with its evidence folder). **Unit** is the number of rows judged Passes or Fails by a build and test run or a harness in a clean clone. The description of the card does not carry these numbers; the board fields say it.
 - The values follow the posted comments, never the other way round: nothing is set until the comment is on the card. A Test audit in which nothing ran (every row No test or Not testable) leaves the card Read. The tool sets Audit, Live, Unit and the line from the posted comments, also downwards (a newer Test audit with a No test row takes a card back to Read, and Live and Unit follow it). A card that is only Unit Tested is not ready to cross-check: a live run on the rig comes first.
-- An audit written under older rules still counts as Read (the code was checked), and the audit it was written under stays readable on the card. It is not a Test audit and it does not make a card ready to cross-check.
+- A read audit counts as Read (the code was checked). It is not a Test audit and it does not make a card ready to cross-check.
 - **Defect** is a single-select field with the values Bug?, Spec? and Bug? + Spec?, empty when there is none. **Bug?**: a case Differs on `main` or `development` (newest read audit), or a test Fails on `main` or `development` (newest test audit), or a `3gpp-review` finding Violated of severity High or Medium with `path:line` evidence, newer than both audits (`board_sync.py review`, comment marker `<!-- defect: Bug? -->`). **Spec?**: a case judged Specification inconsistent (naming the specification and the clause), or `board_sync.py spec-issue` (comment marker `<!-- defect: Spec? -->`), newer than the newest read audit. The tools take a flag back once the newest audit no longer finds the issue. A flag never moves a card.
 - **Implemented** (the bar) is text such as `🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 5 of 8`: the cases implemented out of the cases the function has to build (all cases of the newest read audit except Not applicable and Specification inconsistent; a case that Differs counts as not implemented). It has ten steps: never empty while one case is implemented, never full until all are. It is empty when there is no read audit.
-- The labels `audit:*` are retired (the Audit field says it) and the tools remove them. The label `needs-person` stays for a card where the audit found something only a person can decide (a card to retire, move or reclassify).
+- The label `needs-person` stays for a card where the audit found something only a person can decide (a card to retire, move or reclassify).
 - Supported is set by a person, and only for a card On main whose bar is full, that is Live Tested with no Fails and has a cross-check report from someone other than the authors.
 
 ## What is pending on a card (the Next field)
@@ -147,7 +147,7 @@ Code: <repository>@<commit> (main), read on <date>. Run or read only: <which>.
 Decision: <Not started | In branches | On development | On main | none>. Why: <one line>.
 ````
 
-The tools still read the older names in old reports (Backlog, In progress, In review, Completed); a Decision `Bugs` in an old report means that a case Differs, and the column comes from the verdicts. `none` is for a task that holds no case its function can work on (every case Not applicable or Specification inconsistent): the report says so, the Status stays, and a person retires the card or moves its sentences (see Rules).
+`none` is for a task that holds no case its function can work on (every case Not applicable or Specification inconsistent): the report says so, the Status stays, and a person retires the card or moves its sentences (see Rules).
 
 Evidence is the file and line (or the test) in a 5G-MAG repository. A private repository is treated as public here: cite it the same way. Everything on this board is public. Put the branch in brackets after the evidence, for example `src/m3.py:41 (development)`: where the code is (`main`, `development` or another branch) sets the Status. For many cards, `code_audit.py` (see [README.md](README.md#how-the-cards-are-made)) finds the code in the branches the column of the card asks for and writes this report from the verdicts of the reader; it judges nothing.
 
