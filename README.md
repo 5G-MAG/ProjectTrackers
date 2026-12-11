@@ -62,7 +62,7 @@ Every change of column gets a comment that says why.
 
 ## Working on a card
 
-View: the Kanban, by Status. To find work, filter it on Not started with nobody assigned, or on the Defect flag Bug?. A card shows its title, the bar, the Audit and Defect marks, and (a feature card) the progress bar of its Supported tasks. The view can put one row per release under the columns (Swimlanes by Introduced in). Fields: Status, Kind (Feature or Task), Part (where a specification has parts), Introduced in, Feature, Component, Document, Clause, Cases, Audit, Defect, Implemented (the bar), Live, Unit and Next.
+View: the Kanban, by Status. To find work, filter it on Not started with nobody assigned, or on the Defect flag Bug?. A card shows its title, the bar, the Audit and Defect marks, and (a feature card) the progress bar of its Supported tasks. Fields: Status, Kind (Feature or Task), Part (where a specification has parts), Introduced in, Feature, Component, Document, Clause, Cases, Audit, Defect, Implemented (the bar), Live, Unit and Next.
 
 1. Read the card: `gh issue view <number> -R 5G-MAG/ProjectTrackers --json title,body,labels,state,assignees`.
 2. Read the clause it quotes at the pinned version (3GPP: `3gpp-clause show --spec <number> --version <version> --clause <x.y.z> --cite`).
